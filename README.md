@@ -2,9 +2,10 @@
 ### *Why a robotaxi will drive you across a city while the train still needs a human*
 
 **Author:** Jon (redfoxrun / PostMillennium Renaissance MTB)
-**Published at:** [postmillenniumrenaissance.com](https://postmillenniumrenaissance.com)
-**File:** `autonomy-paradox.html` — single self-contained HTML file, no build step, no dependencies beyond Google Fonts CDN
-**Lines:** ~3,070
+**Live:** [postmillenniumrenaissance.com/autonomy-paradox](https://www.postmillenniumrenaissance.com/autonomy-paradox/)
+**File:** `index.html` — single self-contained HTML file, no build step, no dependencies beyond Google Fonts
+**Lines:** ~3,150
+**Working on the code?** Read [`CLAUDE.md`](CLAUDE.md) first — file layout, what is and isn't data-driven, how to test, known gaps.
 
 ---
 
@@ -29,7 +30,10 @@ The core argument. Two verdict panels establish the inversion immediately: ~500k
 - **Expandable mode rows** — tap any mode for the real story: what automation it has, why the human is still there, and a color-coded tag (green = the exception, amber = technical limit, red = legal barrier)
 - **Crew-dot tooltips** — hover/tap the ● markers for the specific reason the human's legally required at each point on the ladder
 - **Why it's stuck** — Section 13(c) explainer, BART/DC Metro history, and why cars leapt ahead (no labor protection equivalent, no legacy workforce, deep capital)
+- **Kicker, live counter and share button** — "BART could drive itself in 1972", a running count of days since BART opened (Sept 11, 1972), and a "Share this stat" button that uses the phone's share sheet or copies the text
+- **One-time ladder demo** — the first time the ladder scrolls into view, the toggle flips to "possible" and back on its own so nobody misses the gap (skipped if you've already touched the toggle or prefer reduced motion)
 - **Timeline strip** — 1972 (BART opens driverless-ready), 1985 (Vancouver SkyTrain), 2023 (Honolulu Skyline), 2025 (first crewless freight pilot)
+- **Quiz: which is harder to automate?** — five real-world scenarios (a child chasing a ball, a stalled truck at a crossing, and so on); pick car or train, get the explanation and a running score. The misses carry the argument: trains really are easier on navigation and closed guideways, and harder on stopping distance and grade crossings
 
 ### 02 · What Is GoA?
 Plain-language explainer of the international Grades of Automation standard (IEC 62290-1 / UITP).
@@ -92,6 +96,8 @@ Four named color themes ("liveries," after railroad paint schemes), selectable v
 | **CN** | White / light grey | CN noodle red `#b30f26` | Full light theme; print-friendly |
 | **Union Pacific** | Harbor-mist grey | Armour yellow / gold `#8a6b00` | Full light theme, warmer accent than CN |
 
+Your theme choice is remembered in the browser (`localStorage`) as a preference only; the page works the same with storage blocked. The hero headline uses Orbitron, a one-off sci-fi display face; every other heading stays on Saira Condensed.
+
 Canvas charts (donuts, pie grid) redraw automatically on theme switch so donut holes and center labels match the active panel background color rather than showing as dark holes in a light theme.
 
 ---
@@ -102,7 +108,7 @@ Every data point is labeled honestly. This is non-negotiable for the engineering
 
 | Tier | Label | Meaning |
 |------|-------|---------|
-| ✅ Verified | Green badge | Directly stated in a named, dated source |
+| ✅ Verified | Badge in the theme's accent color | Directly stated in a named, dated source |
 | 🟡 Modeled | Amber badge | My characterization of a range, category-level claim, or figure summed from multiple sources — not a single published number |
 
 The distinction matters most in Tab 04 Section C: GoA4 km for deployed systems like Riyadh, Vancouver, Copenhagen, and Sydney are Verified. National totals for countries with many systems (China, Japan, UK, USA) are Modeled from summed line-length data.
@@ -157,7 +163,9 @@ The distinction matters most in Tab 04 Section C: GoA4 km for deployed systems l
 ## Technical Notes
 
 ### Deployment
-Single self-contained HTML file. No npm, no build step, no server-side code. All CSS and JavaScript is inline. Google Fonts loads via CDN (`@import` in the stylesheet). Drop the file anywhere — GitHub Pages, a local server, a Pinkbike `[IFRAME]` embed — and it works.
+Single self-contained HTML file. No npm, no build step, no server-side code. All CSS and JavaScript is inline. Google Fonts loads via `<link>` tags in `<head>` (not CSS `@import`, which delays the font by a round trip). Drop the file anywhere — GitHub Pages, a local server, a Pinkbike `[IFRAME]` embed — and it works; offline it falls back to system fonts.
+
+GitHub Pages serves this repo at `postmillennium-mtb.github.io/ground-transportation-autonomy-paradox/`. The public address, [postmillenniumrenaissance.com/autonomy-paradox/](https://www.postmillenniumrenaissance.com/autonomy-paradox/), is a thin iframe wrapper in the [`pmr-website`](https://github.com/postmillennium-MTB/pmr-website) repo, so a merge here goes live there with no second change.
 
 ### Interactive features
 - **5 tabs** with keyboard arrow navigation and ARIA roles
@@ -168,7 +176,10 @@ Single self-contained HTML file. No npm, no build step, no server-side code. All
 - **Country selector** on the world comparison tab
 - **Sort buttons** (% GoA4 / Total km / Country) — work in both bar and pie view modes
 - **Bar ↔ Pie view toggle** on the 16-country chart
-- **Theme switcher** (4 named themes with live canvas redraws)
+- **Theme switcher** (4 named themes with live canvas redraws, choice remembered between visits)
+- **Live day counter** since BART opened, and a **Share this stat** button (share sheet, or copy to clipboard)
+- **Five-scenario quiz** with per-answer explanations and a running score
+- **One-time auto demo** of the ladder toggle when it first scrolls into view
 - `prefers-reduced-motion` respected throughout — all animations skip or reduce when the OS setting is active
 
 ### CSS architecture
@@ -249,6 +260,8 @@ content. Five arrays/objects live there:
 | v1.7 | Fixed sort-in-pie-mode bug (sort buttons now work in both bar and pie views) |
 | v1.8 | Added 4-theme color switcher (Amtrak Phase III, BNSF, CN, Union Pacific liveries) with full CSS variable architecture and live canvas redraws |
 | v1.9 | Data cleanup pass: World Comparison table and Metro Spotlight cards converted from hand-typed markup to data-driven registries (`WORLD_COMPARISON`, `METRO_SYSTEMS`); donut chart data de-duplicated into `PIE_DATASETS` (was defined twice — once for first paint, once for theme-switch redraw — with real risk of the two drifting apart); removed a dead no-op branch in the country bar-chart animation; added missing `og:image`/`twitter:image` tags; synced this README's theme table and line count to the shipped file |
+| v1.10 | Sept 2026 fixes: Google Fonts moved from `@import` to `<link>` with preconnect; theme choice persists between visits; `--ink-faint` darkened on all themes to pass WCAG AA contrast; `og:url` matched to the canonical URL; tab bar no longer overflows on phones (scrolls sideways under 768px); track-crossing icon beside the footer site link; hero headline switched to Orbitron |
+| v1.11 | Docs: added `CLAUDE.md`; README brought up to date (file name, font loading, live link, kicker/counter/share, quiz, ladder auto-demo, tier badge color) |
 
 ---
 
