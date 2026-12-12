@@ -94,6 +94,8 @@ A toy valley you build a railroad in. Lay track by dragging, add bridges, tunnel
 
 The point is the verdict box beside the board. A line where track meets a road at grade (a level crossing) needs a driver, because cars and cows can wander onto the rails; a line with every road bridged over runs with nobody aboard. Bridge the last crossing and the trains get the day off, with confetti. The valley has cars that stop at the gates, cows that wander onto crossings, ducks, fireflies, a hot air balloon and a day-to-night cycle with lit windows and headlights.
 
+Trains pull one to three coaches, with riders in the windows after a station stop. A **Missions** list hands out badges (lift a level crossing, give a driver the day off, toot three cows off a crossing, build a line 50 pieces long). The **Say hi** tool makes things talk when tapped: trains toot their name, cows moo and hop, houses wave, the mountains echo. A **Season** button cycles spring petals, summer, autumn leaves and winter snow. **Undo** takes back the last change, and **Sound** (off by default) adds little synthesized toots and moos.
+
 This rule is **Modeled**, not a law: real driverless lines also need fenced track, platform doors, signaling approval and labor agreements. The caption under the board says so.
 
 ---
@@ -193,7 +195,7 @@ GitHub Pages serves this repo at `postmillennium-mtb.github.io/ground-transporta
 - **Live day counter** since BART opened, and a **Share this stat** button (share sheet, or copy to clipboard)
 - **Five-scenario quiz** with per-answer explanations and a running score
 - **One-time auto demo** of the ladder toggle when it first scrolls into view
-- **Track builder** (tab 6) — canvas toy valley; draw with mouse, touch or keyboard; grid size slider; day/night cycle; verdict on whether the line needs a driver
+- **Track builder** (tab 6) — canvas toy valley; draw with mouse, touch or keyboard; grid size slider; coaches, missions, seasons, Say hi, undo, optional sound; day/night cycle; verdict on whether the line needs a driver
 - **Train graphics** — livery locomotive in the header, 8-bit sprites on the ladder, animated dispatch board in "Why it's stuck"
 - `prefers-reduced-motion` respected throughout — all animations skip or reduce when the OS setting is active
 
@@ -237,9 +239,11 @@ content. These arrays/objects live there:
   the whole accordion from this array. Adding a seventh system (LA Metro,
   MARTA, etc.) is one new array entry.
 - **`BUILDER_TOOLS`**, **`BUILDER_TERRAIN`**, **`BUILDER_TRAIN_NAMES`**,
-  **`BUILDER_COPY`** — the track builder on tab 6: its toolbar, what each kind
-  of ground does to a track piece, the names given to new trains, and the
-  verdict wording. Adding a tool or a train name is one entry.
+  **`BUILDER_COPY`**, **`BUILDER_SEASONS`**, **`BUILDER_MISSIONS`**,
+  **`BUILDER_POKES`** — the track builder on tab 6: its toolbar, what each kind
+  of ground does to a track piece, the names given to new trains, the
+  verdict wording, the seasons, the badges and what things say when tapped.
+  Adding a tool, a season, a mission or a train name is one entry.
 
 ---
 
@@ -285,6 +289,7 @@ content. These arrays/objects live there:
 | v1.10 | Sept 2026 fixes: Google Fonts moved from `@import` to `<link>` with preconnect; theme choice persists between visits; `--ink-faint` darkened on all themes to pass WCAG AA contrast; `og:url` matched to the canonical URL; tab bar no longer overflows on phones (scrolls sideways under 768px); track-crossing icon beside the footer site link; hero headline switched to Orbitron |
 | v1.12 | Train graphics: livery locomotive under the headline (repaints per theme from new `--loco-*` variables), 8-bit sprites on each ladder row from a `LADDER_SPRITES` registry, animated dispatch board (sealed loop vs open mainline) in "Why it's stuck" |
 | v1.13 | Tab 06 "Build a line": a track builder with drag-to-draw track, automatic bridges and tunnels, stations, move and erase, click-to-add trains, a grid size slider, cars, cows, ducks, fireflies, a balloon and a day/night cycle; a verdict box says whether the line needs a driver (level crossings) or runs driverless, with confetti when it flips; keyboard and touch support, reduced-motion still frame |
+| v1.14 | Track builder extras: trains pull 1–3 coaches with riders in the windows, a Missions badge list, a Say hi tool (tap trains, cows, ducks, houses, the balloon, mountains), a Season button (spring petals, autumn leaves, winter snow), Undo (button and Z key), optional synthesized sound |
 | v1.11 | Docs: added `CLAUDE.md`; README brought up to date (file name, font loading, live link, kicker/counter/share, quiz, ladder auto-demo, tier badge color) |
 
 ---
