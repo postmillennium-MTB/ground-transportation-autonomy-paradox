@@ -1,0 +1,159 @@
+# CLAUDE.md — The Rail Automation Paradox
+
+Notes for a Claude session working on this repo. `README.md` describes the tool for
+visitors; this file says how to work in it. Read both before changing anything.
+
+## What this is
+
+A single-page interactive explainer: why the US runs ~500k driverless robotaxi rides a
+week while almost no train runs without a human in the cab. Five tabs (the paradox, the
+GoA automation scale, USA vs. Canada vs. Switzerland, a 16-country chart, a US metro
+spotlight), four railroad-livery color themes, every claim tagged Verified or Modeled.
+
+It is part of Post Millennium Renaissance (PMR). Follow the PMR build standard
+(`anthropic-skills:pmr-build-standard` where that skill is available): one file, data in
+one block at the top of the script, registries for anything that repeats, honest
+confidence tiers, never invented data.
+
+## Who you are working with
+
+Jon edits through GitHub's web UI, not git. Deliver whole files he can paste, not
+patch fragments, and say what changed and where. Explain the tradeoff behind a choice,
+not just the choice. Ask before a refactor that touches the whole file: he has to
+re-paste and re-check all of it.
+
+## Where it lives
+
+- **This repo:** `postmillennium-MTB/ground-transportation-autonomy-paradox`. The tool is
+  `index.html`, plus the three favicon files. No build step, no package.json.
+- **Hosting:** GitHub Pages serves this repo at
+  `https://postmillennium-mtb.github.io/ground-transportation-autonomy-paradox/`.
+- **Public address:** `https://www.postmillenniumrenaissance.com/autonomy-paradox/`. That
+  page is a thin iframe wrapper in the site repo, `postmillennium-MTB/pmr-website`, at
+  `autonomy-paradox/index.html`. The site homepage lists the tool in its tool registry
+  (`/autonomy-paradox/`, tag "Transit policy") and in `sitemap.xml`.
+- A change to this repo goes live on the PMR site with no change to `pmr-website`,
+  because the wrapper always loads the latest Pages build.
+
+## Layout of `index.html`
+
+Line numbers are approximate and drift with every edit; search for the comment headers.
+
+| Part | Roughly | What's there |
+|---|---|---|
+| `<head>` | 1–33 | Meta and Open Graph tags, favicons, Google Fonts `<link>` |
+| `DESIGN SYSTEM` | 35–90 | `:root` color variables, fonts rationale |
+| `LIVERY THEMES` | 91–132 | One `html[data-theme="…"]` block per theme |
+| Component CSS | 140–1236 | One `/* ---------- NAME ---------- */` block per component |
+| Header + tab bar | 1240–1296 | Eyebrow, theme buttons, hero `<h1>`, five tabs |
+| Panels 1–5 | 1297–2108 | One `<!-- PANEL n -->` per tab |
+| Method + footer | 2109–2198 | "Confidence & sources" accordion, footer |
+| `DATA` | 2200–2421 | Every dataset the scripts render, ending at `// END OF DATA` |
+| Logic | 2422–end | One `// ---------- NAME ----------` IIFE per feature |
+
+## The data block
+
+Five structures sit above `// END OF DATA`. Each is the single source for what it
+draws, so adding a row is one entry:
+
+- `PIE_DATASETS` — the two donuts on "By the numbers". A `color` starting with `--` is
+  a CSS variable name, resolved at draw time by `resolveColor()` so the donut follows
+  the theme.
+- `COUNTRIES` — the 16-country urban-metro chart. `g4` / `g23` / `g01` are km at GoA 4,
+  GoA 2–3 and GoA 0–1; `note` is the hover text.
+- `WORLD_COUNTRIES` + `WORLD_COMPARISON` — the three-country scorecard, built by
+  `renderWorldComparison()`.
+- `METRO_SYSTEMS` — the six US metro cards, built by `renderMetroCards()`.
+
+**Not data-driven (hand-typed markup):** the six US ladder rows on tab 1 (including
+each row's `data-tip` crew-dot text and bar widths), the timeline, the five-question
+quiz, the GoA responsibility matrix and cards, the three country deep-dive cards, the
+"Confidence & sources" accordion, and every per-tab source list. A number that appears
+in both the data block and the markup (for example SkyTrain's 80 km, or a country's km
+in its source note) must be changed in both places. Search the whole file for the old
+number before you call a data change done.
+
+## Themes
+
+Themes are railroad liveries: `amtrak` (default, set in `<html data-theme>`), `bnsf`,
+`cn`, `up`. Adding one takes three edits: a CSS block under `LIVERY THEMES`, a
+`.theme-btn` in the theme row with its inline swatch gradient, and a line in the
+README theme table. The list of valid themes is read from the buttons, so the script
+needs no change.
+
+Rules that must survive any theme work:
+
+- `--green`, `--amber` and `--red` are signal aspects that mean GoA 4 / GoA 2 / GoA 1.
+  They never change per theme. Only surfaces, ink and `--accent*` do.
+- Canvas charts read CSS variables when they draw. `applyTheme()` redraws them after a
+  switch; a new canvas chart must be added to that redraw or it will keep the old
+  theme's colors (dark donut holes on a light theme).
+- Light themes darkened `--ink-faint` to pass WCAG AA (comments record the measured
+  ratios). Check contrast before lightening any ink color.
+- The chosen theme is saved in `localStorage` under `pmr-autonomy-paradox-theme`, as a
+  preference only. Every read and write is wrapped in try/catch; the page must work
+  with storage blocked.
+
+## Confidence tiers
+
+Two tiers, shown as badges (`.tier.v` "Verified", `.tier.m` "Modeled"):
+
+- **Verified:** directly stated in a named, dated source.
+- **Modeled:** Jon's characterization of a range, a category-level claim, or a figure
+  summed from several sources.
+
+Never upgrade a tier to make the page look stronger. A new figure gets a source in the
+tab's source list and in the README's Data Sources section. The footer says the page
+is a 2026 snapshot; figures such as Waymo's weekly rides, China's GoA 4 km and US
+GoA 2 km move fast and should be re-checked before they are changed or cited.
+
+## Code conventions in this file
+
+- Plain ES5-style JavaScript: `var`, `function`, one IIFE per feature. Keep that style;
+  don't mix in modules or a framework.
+- Tabs follow the ARIA tab pattern (`role="tab"`, `aria-selected`, arrow-key
+  navigation). Keep those roles when adding or renaming a tab.
+- `prefers-reduced-motion` is honored everywhere through the shared `reduce` flag. New
+  animation must check it.
+- Status is never color alone: GoA cells and tags carry a word as well as a color.
+
+## How to test
+
+There is no test suite. Open `index.html` straight from disk in a browser (fonts fall
+back to system faces offline), then check:
+
+1. Every tab opens, by click and by arrow keys.
+2. All four themes, on tab 4 in both Bars and Pies views: donut holes and labels match
+   the panel background.
+3. All three sort buttons in both views.
+4. A phone-width window (about 375 px): the tab bar scrolls sideways and nothing
+   overflows the page.
+5. The ladder's Today/Possible toggle, a crew-dot tooltip, a metro card and a quiz
+   answer.
+6. With the OS reduced-motion setting on, bars appear without animating and the ladder
+   auto-demo doesn't run.
+
+## Known gaps and traps
+
+- **Google Fonts is the one external dependency** (Saira Condensed, IBM Plex Sans/Mono,
+  Orbitron for the hero headline only). Fonts load with `<link>`, not `@import`; the
+  comment in `<head>` explains why. Keep it that way.
+- **Desktop-first CSS.** Media queries use `max-width`, the reverse of the PMR
+  mobile-first rule. Converting is a whole-file job; ask Jon before starting one.
+- **Inline timing numbers.** Tooltip auto-hide (3200 ms), share-button reset (1800 ms),
+  fill-bar delay (120 ms) and the ladder auto-demo (1600 ms, 2600 ms, 0.4 visibility)
+  are typed inside their functions, not named constants. Name them if you touch them.
+- **Share link (unchecked).** The "Share this stat" button shares
+  `https://www.postmillenniumrenaissance.com/autonomy-paradox.html`. The site repo has
+  no such file; the page lives at `/autonomy-paradox/`. Confirm on the live site before
+  changing it.
+- **Two spellings of the domain.** This file's canonical and `og:url` use
+  `https://postmillenniumrenaissance.com/autonomy-paradox/` (no `www`); the wrapper in
+  `pmr-website` uses `www`. Ask Jon which is right before changing either.
+- **Stale comments.** The panel 4 markup comment ("SECTION C: 12-COUNTRY BREAKDOWN") and
+  its CSS header ("12-COUNTRY STACKED BAR CHART") say 12; the chart has 16 countries.
+- **No license line in the footer.** The `pmr-website` CLAUDE.md says the tool inside a
+  wrapper shows its own license notice, and this one doesn't, and the repo has no
+  `LICENSE` file. Licensing is Jon's call; raise it rather than adding one.
+- **README is part of the change.** When a feature, theme, dataset or source changes,
+  update the README in the same commit, including the changelog table.
