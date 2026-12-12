@@ -71,7 +71,9 @@ draws, so adding a row is one entry:
   shortcut key, 8×8 pixel icon, tip); `BUILDER_ICON_INK` colors the icons;
   `BUILDER_TERRAIN` says what each ground type turns a track piece into and what it
   refuses, with the message shown; `BUILDER_TRAIN_NAMES` names new trains;
-  `BUILDER_COPY` holds the verdict box wording.
+  `BUILDER_COPY` holds the verdict box wording; `BUILDER_SEASONS` is the Season button's
+  list (ground paint, flowers, what falls, snow); `BUILDER_MISSIONS` is the badge list
+  (a running count and a goal); `BUILDER_POKES` is what things say to the Say hi tool.
 
 **Not data-driven (hand-typed markup):** the six US ladder rows on tab 1 (including
 each row's `data-tip` crew-dot text and bar widths), the timeline, the five-question
@@ -147,7 +149,8 @@ back to system faces offline), then check:
 8. Tab 6: press Sample line (verdict says a driver is needed), then drag the Bridge tool
    over each road crossing (verdict flips to driverless, with confetti). Drag the size
    slider both ways, add a train by clicking track, move and erase a piece, and lay
-   track with the keyboard (arrows, Enter, keys 1–7). Try it on a phone: dragging on the
+   track with the keyboard (arrows, Enter, keys 1–8, Z to undo). Cycle the seasons, tap
+   things with Say hi, turn on sound, and check a badge ticks over in Missions. Try it on a phone: dragging on the
    board lays track and the page still scrolls outside it.
 
 ## Train graphics
@@ -177,8 +180,14 @@ and lets the reader lay track, then tells them whether their trains need a drive
   Resizing keeps track that still fits.
 - **Fixed palette:** the board's colors (`INK` in the script) stay the same in every
   theme on purpose, like the dispatch board; only the trains read theme variables.
-- **Motion:** day and night cycle, cars, cows, ducks, fireflies, a balloon and a
-  confetti burst when a line goes fully driverless. All tuning numbers are named
+- **Trains:** each gets 1 to 3 coaches that follow the engine's exact path (a trail of
+  breadcrumbs), so they bend round curves and snake out of dead ends. Coaches count as
+  occupied cells, so other trains wait behind them.
+- **Missions, Say hi, seasons, sound, undo:** badges are checked in `readout()`. Sound is
+  synthesized with the Web Audio API (no files) and is off until the reader turns it on.
+  Undo keeps the last `UNDO_MAX` track-and-train snapshots and is cleared on resize.
+- **Motion:** day and night cycle, cars, cows, ducks, fireflies, a balloon, falling
+  petals, leaves or snow, and a confetti burst when a line goes fully driverless. All tuning numbers are named
   constants at the top of the script. Under reduced motion it draws one still daytime
   frame after each change and skips the bubbles and confetti.
 - **Runs only when seen:** the loop stops when the tab is hidden, scrolled off screen or

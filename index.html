@@ -1243,6 +1243,9 @@
     font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--ink-dim);
   }
   .bld-btn:hover{color:var(--ink);border-color:var(--ink-faint)}
+  .bld-btn[aria-pressed="true"]{color:var(--ink);border-color:var(--accent-dk);background:var(--accent-wash)}
+  .bld-btn:disabled{opacity:.45;cursor:default}
+  .bld-btn:disabled:hover{color:var(--ink-dim);border-color:var(--line-solid)}
   .bld-stage{
     position:relative;background:#5fae57;border:1px solid var(--line-solid);
     border-radius:var(--radius);overflow:hidden;
@@ -1281,6 +1284,26 @@
   .bld-stat .n{font-family:'Saira Condensed',sans-serif;font-weight:800;font-size:26px;line-height:1;color:var(--ink)}
   .bld-stat .l{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);margin-top:4px}
   .bld-stat.warn .n{color:var(--amber)}
+  /* Missions: a badge list under the readout. Done rows get a check mark and
+     the word "done", not only a color. */
+  .bld-missions{
+    margin-top:12px;background:var(--steel-2);border:1px solid var(--line-solid);
+    border-radius:var(--radius);padding:12px 14px;
+  }
+  .bld-mh{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:8px;
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint)}
+  .bld-mh b{color:var(--ink);letter-spacing:.04em}
+  .bld-ml{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr;gap:6px}
+  @media (min-width:620px){ .bld-ml{grid-template-columns:1fr 1fr} }
+  @media (min-width:980px){ .bld-ml{grid-template-columns:1fr 1fr 1fr} }
+  .bld-m{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-dim);
+    border:1px dashed var(--line-solid);border-radius:5px;padding:6px 8px;min-height:36px}
+  .bld-m .ic{width:20px;height:20px;flex-shrink:0;border-radius:50%;border:1px solid var(--line-solid);
+    display:grid;place-items:center;font-size:12px;line-height:1;color:var(--ink-faint)}
+  .bld-m .pg{margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink-faint);white-space:nowrap}
+  .bld-m.done{border-style:solid;border-color:var(--green);color:var(--ink)}
+  .bld-m.done .ic{background:var(--green);border-color:var(--green);color:#0b1a10;font-weight:700}
+  .bld-m.done .pg{color:var(--green)}
   .bld-cap{font-size:13px;color:var(--ink-dim);margin-top:14px;max-width:72ch}
   .bld-cap .tier{font-size:10px;padding:2px 7px;border-radius:3px;letter-spacing:.1em;font-weight:600;text-transform:uppercase;margin-right:6px;font-family:'IBM Plex Mono',monospace}
   .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
@@ -2291,7 +2314,10 @@
           <output id="bld-size-out" for="bld-size">16 × 10</output>
         </label>
         <button class="bld-btn" id="bld-sample" type="button">Sample line</button>
+        <button class="bld-btn" id="bld-undo" type="button" disabled aria-keyshortcuts="Z">Undo</button>
         <button class="bld-btn" id="bld-clear" type="button">Clear track</button>
+        <button class="bld-btn" id="bld-season" type="button">Season: Summer</button>
+        <button class="bld-btn" id="bld-sound" type="button" aria-pressed="false">Sound off</button>
       </div>
 
       <div class="bld-stage">
@@ -2299,7 +2325,7 @@
           aria-label="Track builder board"
           aria-describedby="bld-keys"></canvas>
       </div>
-      <p class="sr-only" id="bld-keys">Arrow keys move the cursor. Enter or Space uses the current tool and joins the piece to the one before it. Escape lifts the pen. Number keys 1 to 7 pick a tool.</p>
+      <p class="sr-only" id="bld-keys">Arrow keys move the cursor. Enter or Space uses the current tool and joins the piece to the one before it. Escape lifts the pen. Number keys 1 to 8 pick a tool. Z undoes the last change.</p>
       <p class="bld-hint" id="bld-hint"></p>
       <p class="sr-only" id="bld-live" aria-live="polite"></p>
 
@@ -2311,6 +2337,7 @@
         </div>
         <div class="bld-stats" id="bld-stats"></div>
       </div>
+      <div class="bld-missions" id="bld-missions" role="region" aria-label="Missions"></div>
 
       <p class="bld-cap">
         <span class="tier m">Modeled</span>
@@ -2676,7 +2703,10 @@
      tip:'<b>Erase:</b> drag over track to pull it up. Any train on it goes back to the depot.'},
     {id:'train', label:'Add train', key:'7',
      icon:['........','bbbbbbc.','bxbxbbcc','bbbbbbcc','ssssssss','bbbbbbbb','.k.k..k.','........'],
-     tip:'<b>Add train:</b> tap your track to add a train. Tap a train to send it home.'}
+     tip:'<b>Add train:</b> tap your track to add a train. Tap a train to send it home.'},
+    {id:'poke', label:'Say hi', key:'8',
+     icon:['..kk....','..ksk...','..kskkk.','kkksssk.','ksssssk.','.kssssk.','..ksssk.','..kkkkk.'],
+     tip:'<b>Say hi:</b> tap a train, a cow, a duck, a house, the balloon or anywhere in the valley and see what happens.'}
   ];
   // Paint for the tool icons above (fixed, so they read on light and dark themes).
   var BUILDER_ICON_INK = {r:'#7a8494',t:'#8a5a3b',d:'#b07a4a',w:'#4aa3df',g:'#5fae57',s:'#f2f2f2',
@@ -2696,6 +2726,55 @@
 
   // Each new train gets the next name, so the board can say hello.
   var BUILDER_TRAIN_NAMES = ['Daisy','Pip','Clementine','Rusty','Biscuit','Zephyr','Marigold','Sprocket','Juniper','Pickle'];
+
+  // SEASONS: the Season button cycles through these in order. Each sets the
+  // ground paint, the flowers, what falls from the sky (`fall`: petal, leaf,
+  // snow or null) and whether roofs and pines get snow. `leaf` colors turn
+  // half the trees into autumn broadleaves. The first entry marked `start`
+  // is the season a new board opens in.
+  var BUILDER_SEASONS = [
+    {id:'spring', label:'Spring', grass:'#7cc96a', grass2:'#6aba5e', river:'#4aa3df', pine:'#2f7d4a', pine2:'#4aa866',
+     flowers:['#ffffff','#f28fb0','#f7d046','#c9a7f2'], bloom:0.45, fall:'petal', fallInk:['#f9c6d8','#ffffff','#f28fb0']},
+    {id:'summer', label:'Summer', start:true, grass:'#6dbb5f', grass2:'#5fae57', river:'#4aa3df', pine:'#2f7d4a', pine2:'#3f9a5c',
+     flowers:['#ffffff','#f4b740','#f28fb0'], bloom:0.22, fall:null},
+    {id:'autumn', label:'Autumn', grass:'#a9b25c', grass2:'#97a050', river:'#4a96cf', pine:'#2f6e48', pine2:'#3a8455',
+     flowers:['#e07a2e'], bloom:0.12, leaf:['#e07a2e','#d9a82b','#c94f3d'], fall:'leaf', fallInk:['#e07a2e','#d9a82b','#c94f3d']},
+    {id:'winter', label:'Winter', grass:'#dde7ee', grass2:'#c8d6e0', river:'#6fb0d8', pine:'#2b6646', pine2:'#357a53',
+     flowers:[], bloom:0, snowy:true, fall:'snow', fallInk:['#ffffff']}
+  ];
+
+  // MISSIONS: badges to earn. `stat` names a running count the builder keeps
+  // (trains, bridges, tunnels, riders, auto = driverless trains right now,
+  // longest = pieces in the longest line, spooked = cows tooted off a
+  // crossing, cleared = level crossings lifted); a badge is earned when the
+  // count reaches `goal`. Adding a mission is one entry.
+  var BUILDER_MISSIONS = [
+    {id:'first',   label:'Put a train on the line',          stat:'trains',  goal:1},
+    {id:'bridges', label:'Build 3 bridges',                  stat:'bridges', goal:3},
+    {id:'tunnels', label:'Dig 5 pieces of tunnel',           stat:'tunnels', goal:5},
+    {id:'cleared', label:'Lift a level crossing',            stat:'cleared', goal:1},
+    {id:'dayoff',  label:'Give a driver the day off',        stat:'auto',    goal:1},
+    {id:'riders',  label:'Carry 25 riders',                  stat:'riders',  goal:25},
+    {id:'cows',    label:'Toot 3 cows off a crossing',       stat:'spooked', goal:3},
+    {id:'fleet',   label:'Run 4 driverless trains at once',  stat:'auto',    goal:4},
+    {id:'long',    label:'Build a line 50 pieces long',      stat:'longest', goal:50}
+  ];
+
+  // SAY HI: what things say when tapped with the Say hi tool. One line is
+  // picked at random from each list. {name} is the train's name.
+  var BUILDER_POKES = {
+    trainCrew: ['TOOT! {name} here. My driver says hi.', 'Choo choo! {name}, with a driver up front.'],
+    trainAuto: ['TOOT! {name} here, driving myself!', 'Beep boop. {name}, no driver needed.'],
+    cow:       ['MOO!', 'Moo?', 'Mooo…', '*munch munch*'],
+    duck:      ['Quack!', 'Quack quack!', '*splish*'],
+    house:     ['Hello!', 'Nice train!', 'Toot toot!', 'Keep it down, the baby’s asleep!', 'Lovely day for it.'],
+    balloon:   ['Wheee!', 'Hello down there!', 'I can see your house!'],
+    hill:      ['Hello… hello… hello…'],
+    river:     ['*splash*'],
+    road:      ['Beep beep!'],
+    track:     ['Clickety-clack.'],
+    grass:     ['*pop*']
+  };
 
   // Readout copy. {n} = trains, {a} = driverless trains, {x} = how often the
   // crewed lines cross a road at grade ("once", "twice", "3 times").
@@ -3606,6 +3685,7 @@
     var DUCK_SPEED = 0.25;        // cells per second
     var CLOUD_SPEED = 0.18;       // cells per second
     var BUBBLE_S = 1.7;           // seconds a speech bubble stays up
+    var MAX_BUBBLES = 6;          // more than this and the oldest goes, so fast tapping can't bury the board
     var RIDER_EVERY_S = 3;        // a station gains one waiting rider this often
     var MAX_WAITING = 6;          // riders a platform can hold
     var MSG_S = 3.5;              // seconds an action message replaces the tool hint
@@ -3619,6 +3699,18 @@
     var CONFETTI_N = 70;          // pieces in the burst when a line goes fully driverless
     var CONFETTI_S = 2.6;         // seconds the confetti lasts
     var GRAVITY = 3.2;            // cells per second², pulls the confetti down
+    var COACH_SPACING = 0.82;     // cells between a train's coaches, centre to centre; below ~0.75 they overlap
+    var TRAIL_STEP = 0.04;        // the path behind a train is sampled this often, in cells
+    var TRAIL_BREAK = 0.5;        // a jump longer than this (track changed under a train) restarts its coaches
+    var MAX_COACHES = 3;          // trains get 1, 2, 3, 1, 2, 3… coaches behind the engine
+    var SEATS_PER_COACH = 3;      // windows per coach that can show a rider
+    var UNDO_MAX = 40;            // changes the Undo button remembers
+    var FALL_COUNT = 40;          // petals, leaves or snowflakes on a 16-wide board (scales with width)
+    var FALL_SPEED = 0.45;        // cells per second they fall
+    var HOP_S = 0.5;              // seconds a tapped cow spends in the air
+    var LIFT_S = 2;               // seconds a tapped balloon spends rising and settling
+    var EFFECT_S = 1.6;           // seconds a splash ring or a pop of flowers lasts
+    var SOUND_VOLUME = 0.12;      // 0 to 1; the sounds are short beeps, so keep this low
 
     // The valley's toy-box palette. Fixed in every theme on purpose (see CSS);
     // only the trains read theme variables.
@@ -3647,6 +3739,10 @@
     var roadX = 0, roadY = 0;
     var trains = [], cars = [], cows = [], ducks = [], clouds = [], bubbles = [];
     var fireflies = [], confetti = [], balloon = null, dayClock = 0;
+    var falling = [], effects = [], undoStack = [], badges = {}, tally = {spooked:0, cleared:0};
+    var seasonIdx = 0, soundOn = false, audio = null;
+    for(var si=0;si<BUILDER_SEASONS.length;si++) if(BUILDER_SEASONS[si].start){ seasonIdx = si; break; }
+    function season(){ return BUILDER_SEASONS[seasonIdx]; }
     var tool = 'track', riders = 0, trainSerial = 0, riderClock = 0;
     var cursor = {r:0, c:0}, kbLast = null, picked = null, ghost = null, stroke = null;
     var msgTimer = null, statsClock = 0, lastStats = '';
@@ -3742,6 +3838,7 @@
       if(!p){ grid[r][c] = {k:k, L:0, waiting:0}; if(deco[r][c]==='tree') deco[r][c] = null; }
       else if(t!=='track' && p.k!==k){
         p.k = k; p.waiting = 0;
+        if(wasCrossing) tally.cleared++;
         if(wasCrossing) say(k==='bridge' ? 'Up and over! That level crossing is gone.' : 'Down and under! That level crossing is gone.', r, c);
       }
       if(!wasCrossing && isCrossing(r,c)) say('Level crossing: cars and cows can cross here, so trains on this line need a driver.', r, c);
@@ -3826,7 +3923,9 @@
       for(i=0;i<2+Math.floor(cols/10);i++) clouds.push({x:Math.random()*cols, y:Math.random()*rows*0.8, w:1.2+Math.random()*1.4});
       fireflies = []; confetti = [];
       for(i=0;i<Math.round(FIREFLY_COUNT*cols/16);i++) fireflies.push({x:Math.random()*cols, y:Math.random()*rows, tw:Math.random()*6, a:Math.random()*6});
-      balloon = {x:Math.random()*cols*0.6, y:rows*0.35, phase:Math.random()*6};
+      balloon = {x:Math.random()*cols*0.6, y:rows*0.35, phase:Math.random()*6, lift:0};
+      effects = [];
+      makeFalling();
     }
     // Confetti and a cheer. Skipped under reduced motion; the verdict box
     // still says the line is driverless.
@@ -3838,6 +3937,7 @@
         confetti.push({x:x, y:y, vx:Math.cos(a)*v, vy:Math.sin(a)*v - 2.5, spin:Math.random()*6, color:hues[i%hues.length], ttl:CONFETTI_S*(0.6+Math.random()*0.4)});
       }
       bubble(x, y, 'Day off! Fully driverless!');
+      sfx('cheer');
       announce('This line is fully driverless now.');
     }
     // How dark it is now, 0 (noon) to NIGHT_DARK (midnight). Under reduced
@@ -3935,11 +4035,19 @@
       t.turn = (t.turn+1) % opts.length;
       return opts[t.turn];
     }
-    function trainAt(r,c,self){ return trains.some(function(t){ return t!==self && t.r===r && t.c===c; }); }
+    // A cell is taken if another train's engine or one of its coaches is in it.
+    function trainAt(r,c,self){
+      return trains.some(function(t){
+        if(t===self) return false;
+        if(t.r===r && t.c===c) return true;
+        return (t.cells||[]).some(function(k){ return k[0]===r && k[1]===c; });
+      });
+    }
     function addTrain(r,c){
       if(trains.length >= MAX_TRAINS){ say('The depot is out of trains. Send one home to add another.', r, c); return; }
       var name = BUILDER_TRAIN_NAMES[trainSerial++ % BUILDER_TRAIN_NAMES.length];
-      var t = {r:r, c:c, from:null, to:null, t:0, wait:0, dwell:0, dwelled:false, turn:0, name:name, x:c+0.5, y:r+0.5, ang:0, tooted:false};
+      var t = {r:r, c:c, from:null, to:null, t:0, wait:0, dwell:0, dwelled:false, turn:0, name:name, x:c+0.5, y:r+0.5, ang:0, tooted:false,
+               coaches:1 + (trainSerial-1) % MAX_COACHES, load:0, trail:[], carPos:[], cells:[]};
       t.to = exitFor(t, grid[r][c], null);
       trains.push(t);
       bubble(t.x, t.y, 'Hi, I’m '+name+'!');
@@ -3959,7 +4067,10 @@
         t.t += speed*dt/pa.len;
         if(p.k==='station' && !t.dwelled && t.t >= 0.5){
           t.t = 0.5; t.dwell = STATION_DWELL_S; t.dwelled = true;
-          if(p.waiting > 0){ riders += p.waiting; bubble(t.c+0.5, t.r+0.5, '+'+p.waiting+(p.waiting===1?' rider':' riders')); p.waiting = 0; }
+          // Everyone aboard gets off, then the platform boards (the seats only
+          // show riders; the count of riders carried has no seat limit).
+          t.load = 0;
+          if(p.waiting > 0){ riders += p.waiting; t.load = Math.min(p.waiting, t.coaches*SEATS_PER_COACH); bubble(t.c+0.5, t.r+0.5, '+'+p.waiting+(p.waiting===1?' rider':' riders')); p.waiting = 0; }
           return;
         }
         if(t.t < 1) return;
@@ -3968,7 +4079,11 @@
         var critter = isCrossing(nr,nc) && (cowAt(nr,nc) || carAt(nr,nc));
         if(trainAt(nr,nc,t) || critter){
           t.t = 1; t.wait += dt;
-          if(critter && !t.tooted){ t.tooted = true; bubble(t.x, t.y, 'TOOT!'); spook(nr,nc); }
+          if(critter && !t.tooted){
+            t.tooted = true; bubble(t.x, t.y, 'TOOT!'); sfx('toot');
+            if(cowAt(nr,nc)){ tally.spooked++; sfx('moo'); }
+            spook(nr,nc);
+          }
           if(t.wait > BLOCKED_REVERSE_S){ t.from = t.to; t.to = exitFor(t, p, t.from); t.t = 0; t.wait = 0; t.tooted = false; }
           return;
         }
@@ -3981,10 +4096,43 @@
       var pa = path(t.from, t.to), pt = at(pa, Math.min(1, t.t));
       t.x = t.c + pt[0]; t.y = t.r + pt[1];
       t.ang = heading(pa, Math.min(0.999, Math.max(0.001, t.t)), t.ang);
+      placeCars(t);
+    }
+    // Carriages follow the exact path the engine took, so they bend round
+    // curves and snake back out of a dead end. The engine drops a breadcrumb
+    // every TRAIL_STEP; each coach sits COACH_SPACING further back along them.
+    function placeCars(t){
+      var tr = t.trail, last = tr[tr.length-1];
+      var moved = last ? Math.abs(last.x-t.x) + Math.abs(last.y-t.y) : 1;
+      if(moved > TRAIL_STEP){
+        if(last && moved > TRAIL_BREAK) tr.length = 0;
+        tr.push({x:t.x, y:t.y});
+        var keep = Math.ceil((t.coaches+1)*COACH_SPACING/TRAIL_STEP) + 8;
+        if(tr.length > keep) tr.splice(0, tr.length-keep);
+      }
+      var pts = [{x:t.x, y:t.y}], j, k, dist = 0, seg = 0;
+      for(j=tr.length-1;j>=0;j--) pts.push(tr[j]);
+      t.carPos = []; t.cells = [];
+      for(k=1;k<=t.coaches;k++){
+        var target = k*COACH_SPACING, found = null;
+        while(seg < pts.length-1){
+          var a = pts[seg], b = pts[seg+1], L = Math.sqrt((b.x-a.x)*(b.x-a.x) + (b.y-a.y)*(b.y-a.y));
+          if(L > 0 && dist + L >= target){ var f = (target-dist)/L; found = {x:a.x+(b.x-a.x)*f, y:a.y+(b.y-a.y)*f, a:Math.atan2(a.y-b.y, a.x-b.x)}; break; }
+          dist += L; seg++;
+        }
+        if(!found) break;
+        t.carPos.push(found);
+        var cr = Math.floor(found.y), cc = Math.floor(found.x);
+        if(inB(cr,cc) && !(cr===t.r && cc===t.c)) t.cells.push([cr,cc]);
+      }
     }
 
     // ── speech bubbles and messages ──────────────────────────────────────────
-    function bubble(x, y, text){ if(!reduce) bubbles.push({x:x, y:y, text:text, ttl:BUBBLE_S}); }
+    function bubble(x, y, text){
+      if(reduce) return;
+      bubbles.push({x:x, y:y, text:text, ttl:BUBBLE_S});
+      if(bubbles.length > MAX_BUBBLES) bubbles.shift();
+    }
     function announce(text){ var live = document.getElementById('bld-live'); if(live) live.textContent = text; }
     // An action message: shown in the hint line for a few seconds, and read out.
     function say(text, r, c){
@@ -4054,11 +4202,12 @@
       var r, c;
       for(r=0;r<rows;r++) for(c=0;c<cols;c++){
         var t = terrain[r][c];
-        box(g, c, r, 1.01, 1.01, INK.grass);
-        for(var k=0;k<4;k++){ var hx = hash(r,c,k), hy = hash(r,c,k+9); box(g, c+hx*0.85, r+hy*0.85, 0.12, 0.12, INK.grass2); }
-        if(hash(r,c,30) < 0.22) box(g, c+hash(r,c,31)*0.8, r+hash(r,c,32)*0.8, 0.1, 0.1, ['#ffffff','#f4b740','#f28fb0'][Math.floor(hash(r,c,33)*3)]);
+        var SN = season();
+        box(g, c, r, 1.01, 1.01, SN.grass);
+        for(var k=0;k<4;k++){ var hx = hash(r,c,k), hy = hash(r,c,k+9); box(g, c+hx*0.85, r+hy*0.85, 0.12, 0.12, SN.grass2); }
+        if(SN.flowers.length && hash(r,c,30) < SN.bloom) box(g, c+hash(r,c,31)*0.8, r+hash(r,c,32)*0.8, 0.1, 0.1, SN.flowers[Math.floor(hash(r,c,33)*SN.flowers.length)]);
         if(t==='river' || t==='roadbridge'){
-          box(g, c, r, 1.01, 1.01, INK.river);
+          box(g, c, r, 1.01, 1.01, SN.river);
           for(k=0;k<3;k++) box(g, c+hash(r,c,k+40)*0.7, r+hash(r,c,k+50)*0.85, 0.25, 0.07, INK.ripple);
           DIRS.forEach(function(d){
             var nr = r+d.dr, nc = c+d.dc;
@@ -4092,12 +4241,20 @@
         if(deco[r][c]==='tree'){
           box(g, c+0.36, r+0.78, 0.36, 0.08, 'rgba(0,0,0,.15)');
           box(g, c+0.46, r+0.66, 0.08, 0.18, INK.trunk);
-          box(g, c+0.26, r+0.48, 0.48, 0.2, INK.pine); box(g, c+0.32, r+0.32, 0.36, 0.18, INK.pine2); box(g, c+0.4, r+0.18, 0.2, 0.16, INK.pine);
+          if(SN.leaf && hash(r,c,70) < 0.5){
+            // An autumn broadleaf: a round, stepped crown in one leaf color.
+            var lc = SN.leaf[Math.floor(hash(r,c,71)*SN.leaf.length)];
+            box(g, c+0.3, r+0.34, 0.4, 0.34, lc); box(g, c+0.24, r+0.42, 0.52, 0.18, lc); box(g, c+0.36, r+0.26, 0.28, 0.1, lc);
+          } else {
+            box(g, c+0.26, r+0.48, 0.48, 0.2, SN.pine); box(g, c+0.32, r+0.32, 0.36, 0.18, SN.pine2); box(g, c+0.4, r+0.18, 0.2, 0.16, SN.pine);
+            if(SN.snowy){ box(g, c+0.4, r+0.18, 0.2, 0.06, INK.snow); box(g, c+0.32, r+0.32, 0.36, 0.05, INK.snow); box(g, c+0.26, r+0.48, 0.48, 0.05, INK.snow); }
+          }
         }
         if(deco[r][c]==='house'){
           box(g, c+0.2, r+0.82, 0.66, 0.08, 'rgba(0,0,0,.15)');
           box(g, c+0.18, r+0.42, 0.64, 0.42, INK.wall);
           box(g, c+0.12, r+0.3, 0.76, 0.14, INK.roof); box(g, c+0.22, r+0.2, 0.56, 0.12, INK.roof);
+          if(SN.snowy){ box(g, c+0.22, r+0.18, 0.56, 0.07, INK.snow); box(g, c+0.12, r+0.29, 0.76, 0.05, INK.snow); }
           box(g, c+0.44, r+0.62, 0.14, 0.22, INK.trunk); box(g, c+0.24, r+0.52, 0.14, 0.12, INK.amber); box(g, c+0.64, r+0.52, 0.12, 0.12, INK.glass);
         }
       }
@@ -4173,6 +4330,36 @@
       function v(name, fb){ return cs.getPropertyValue(name).trim() || fb; }
       trainInk = {body:v('--sprite-body','#b9c0ca'), stripe:v('--accent','#3a7bd5'), roof:v('--loco-roof','#9aa1ab')};
     }
+    // One carriage: livery body, roof, three windows (a face in each taken
+    // seat), a coupler at the front and red tail lamps on the last car.
+    function drawCarriage(t, cp, i){
+      ctx.save(); ctx.translate(cp.x, cp.y); ctx.rotate(cp.a);
+      box(ctx, -0.3, -0.13, 0.66, 0.36, 'rgba(0,0,0,.2)');
+      box(ctx, 0.3, -0.03, 0.1, 0.06, INK.wheel);
+      box(ctx, -0.34, -0.18, 0.66, 0.36, trainInk.body);
+      box(ctx, -0.34, -0.18, 0.66, 0.05, trainInk.stripe); box(ctx, -0.34, 0.13, 0.66, 0.05, trainInk.stripe);
+      box(ctx, -0.27, -0.09, 0.52, 0.18, trainInk.roof);
+      for(var j=0;j<SEATS_PER_COACH;j++){
+        var wx = -0.24 + j*0.17;
+        box(ctx, wx, -0.05, 0.1, 0.1, INK.glass);
+        if(t.load > i*SEATS_PER_COACH + j) box(ctx, wx+0.02, -0.03, 0.06, 0.06, '#f1c9a5');
+      }
+      if(i===t.coaches-1){ box(ctx, -0.36, -0.15, 0.03, 0.06, INK.red); box(ctx, -0.36, 0.09, 0.03, 0.06, INK.red); }
+      ctx.restore();
+    }
+    // What a car or engine sits on decides its drawing pass (under a bridge
+    // deck, faint underground, or on the ground).
+    function kindUnder(x, y){
+      var r = Math.floor(y), c = Math.floor(x), p = inB(r,c) && grid[r][c];
+      return p ? p.k : 'track';
+    }
+    function drawTrainsOn(test){
+      trains.forEach(function(t){
+        for(var i=t.carPos.length-1;i>=0;i--){ var cp = t.carPos[i]; if(test(kindUnder(cp.x, cp.y))) drawCarriage(t, cp, i); }
+        var p = grid[t.r][t.c];
+        if(p && test(p.k)) drawTrain(t);
+      });
+    }
     function drawTrain(t){
       ctx.save(); ctx.translate(t.x, t.y); ctx.rotate(t.ang);
       box(ctx, -0.36, -0.15, 0.78, 0.38, 'rgba(0,0,0,.2)');
@@ -4194,7 +4381,9 @@
       ctx.restore();
     }
     function drawCow(cow){
-      ctx.save(); ctx.translate(cow.x, cow.y); ctx.scale(cow.face, 1);
+      var hop = cow.hop > 0 ? Math.sin(cow.hop/HOP_S*Math.PI)*0.25 : 0;
+      box(ctx, cow.x-0.2, cow.y+0.14, 0.4, 0.06, 'rgba(0,0,0,.18)');
+      ctx.save(); ctx.translate(cow.x, cow.y - hop); ctx.scale(cow.face, 1);
       box(ctx, -0.18, 0.08, 0.04, 0.1, INK.spot); box(ctx, 0.1, 0.08, 0.04, 0.1, INK.spot);
       box(ctx, -0.2, -0.1, 0.36, 0.2, INK.cow); box(ctx, -0.12, -0.08, 0.1, 0.08, INK.spot); box(ctx, 0.04, -0.02, 0.08, 0.08, INK.spot);
       box(ctx, 0.14, -0.16, 0.14, 0.14, INK.cow); box(ctx, 0.24, -0.08, 0.06, 0.06, '#f28fb0'); box(ctx, 0.16, -0.19, 0.04, 0.04, INK.spot);
@@ -4216,7 +4405,7 @@
     }
     // A striped hot air balloon, pixel style, with a little shadow on the ground.
     function drawBalloon(b, time){
-      var y = b.y + Math.sin(time*0.7 + b.phase)*0.15;
+      var y = b.y + Math.sin(time*0.7 + b.phase)*0.15 - (b.lift > 0 ? Math.sin(b.lift/LIFT_S*Math.PI)*0.8 : 0);
       ctx.fillStyle = 'rgba(0,0,0,.10)'; ctx.fillRect(b.x-0.25, y+1.6, 0.5, 0.14);
       var stripes = [INK.red, INK.amber, INK.red, '#5b8dd9', INK.red];
       for(var i=0;i<5;i++){ var w = [0.34,0.62,0.7,0.62,0.4][i]; box(ctx, b.x - w/2, y - 0.5 + i*0.16, w, 0.17, stripes[i]); }
@@ -4262,7 +4451,15 @@
         ctx.beginPath(); ctx.moveTo(0.4, -0.12); ctx.lineTo(0.4+len, -0.35); ctx.lineTo(0.4+len, 0.35); ctx.lineTo(0.4, 0.12); ctx.closePath(); ctx.fill();
         ctx.restore();
       }
-      trains.forEach(function(t){ var p = grid[t.r][t.c]; if(p && p.k!=='tunnel') beam(t.x, t.y, t.ang, 0.9, 0.28); });
+      trains.forEach(function(t){
+        var p = grid[t.r][t.c]; if(p && p.k!=='tunnel') beam(t.x, t.y, t.ang, 0.9, 0.28);
+        t.carPos.forEach(function(cp){
+          if(kindUnder(cp.x, cp.y)==='tunnel') return;
+          ctx.save(); ctx.translate(cp.x, cp.y); ctx.rotate(cp.a); ctx.globalAlpha = glow*0.8;
+          for(var j=0;j<SEATS_PER_COACH;j++) box(ctx, -0.24 + j*0.17, -0.05, 0.1, 0.1, '#ffd36a');
+          ctx.restore();
+        });
+      });
       cars.forEach(function(car){
         var x, y, ang;
         if(car.axis==='h'){ x = car.pos; y = roadY + 0.5 + (car.dir>0 ? 0.2 : -0.2); ang = car.dir>0 ? 0 : Math.PI; }
@@ -4273,6 +4470,164 @@
       });
       ctx.restore();
     }
+    // Petals, leaves or snow drifting down, by season. None under reduced motion.
+    function makeFalling(){
+      falling = [];
+      var SN = season();
+      if(!SN.fall || reduce) return;
+      for(var i=0;i<Math.round(FALL_COUNT*cols/16);i++){
+        falling.push({x:Math.random()*cols, y:Math.random()*rows, ph:Math.random()*6, sp:0.6+Math.random()*0.8, color:SN.fallInk[i % SN.fallInk.length]});
+      }
+    }
+    function drawFalling(){
+      var kind = season().fall;
+      falling.forEach(function(f){
+        if(kind==='snow') box(ctx, f.x, f.y, 0.06, 0.06, f.color);
+        else {
+          var w = (kind==='leaf' ? 0.1 : 0.08) * (0.4 + 0.6*Math.abs(Math.cos(f.ph)));
+          box(ctx, f.x - w/2, f.y, w, kind==='leaf' ? 0.06 : 0.05, f.color);
+        }
+      });
+    }
+    // Tap reactions that aren't speech: a ring on the water, a pop of flowers.
+    function drawEffect(e){
+      var k = 1 - e.ttl/EFFECT_S;
+      ctx.globalAlpha = Math.max(0, 1-k);
+      if(e.kind==='ring'){
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.05;
+        ctx.strokeRect(e.x - 0.1 - k*0.35, e.y - 0.06 - k*0.2, 0.2 + k*0.7, 0.12 + k*0.4);
+      } else {
+        for(var i=0;i<6;i++){
+          var a = i/6*Math.PI*2, d = 0.1 + k*0.32;
+          box(ctx, e.x + Math.cos(a)*d - 0.05, e.y + Math.sin(a)*d - 0.05, 0.1, 0.1, ['#ffffff','#f28fb0','#f7d046'][i%3]);
+        }
+        box(ctx, e.x-0.04, e.y-0.04, 0.08, 0.08, '#f4b740');
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    // Little synthesized sounds (no audio files): off until the reader turns
+    // them on, since a page that beeps uninvited is rude. The audio context
+    // is created on that click, which browsers require.
+    function tone(freq, dur, type, at, slideTo){
+      var o = audio.createOscillator(), g = audio.createGain(), t0 = audio.currentTime + (at||0);
+      o.type = type || 'square'; o.frequency.setValueAtTime(freq, t0);
+      if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t0+dur);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(SOUND_VOLUME, t0+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0+dur);
+      o.connect(g); g.connect(audio.destination);
+      o.start(t0); o.stop(t0+dur+0.05);
+    }
+    var SOUNDS = {
+      toot:  function(){ tone(392,0.28,'square',0); tone(494,0.28,'square',0); tone(392,0.4,'square',0.34); tone(494,0.4,'square',0.34); },
+      moo:   function(){ tone(190,0.75,'sawtooth',0,110); },
+      quack: function(){ tone(620,0.1,'square',0,380); tone(620,0.12,'square',0.16,360); },
+      ding:  function(){ tone(880,0.25,'sine',0); tone(1320,0.45,'sine',0.14); },
+      cheer: function(){ [523,659,784,1047].forEach(function(f,i){ tone(f,0.22,'triangle',i*0.1); }); },
+      splash:function(){ tone(900,0.25,'triangle',0,180); },
+      honk:  function(){ tone(330,0.14,'square',0); tone(330,0.18,'square',0.2); },
+      echo:  function(){ [0,0.35,0.7].forEach(function(t,i){ tone(440,0.25,'sine',t); }); },
+      pop:   function(){ tone(700,0.08,'sine',0,1400); },
+      clack: function(){ tone(140,0.05,'square',0); tone(140,0.05,'square',0.12); },
+      hello: function(){ tone(520,0.12,'triangle',0); tone(660,0.16,'triangle',0.13); }
+    };
+    function sfx(name){
+      if(!soundOn || !audio || !SOUNDS[name]) return;
+      try { SOUNDS[name](); } catch(err){}
+    }
+
+    // ── Say hi ───────────────────────────────────────────────────────────────
+    function pick(list){ return list[Math.floor(Math.random()*list.length)]; }
+    function react(x, y, text){
+      bubble(x, y, text);
+      announce(text);
+      if(reduce) say(text);                         // no bubbles under reduced motion, so use the hint line
+    }
+    function near(ax, ay, bx, by, d){ return Math.abs(ax-bx) < d && Math.abs(ay-by) < d; }
+    function poke(x, y, r, c){
+      var b = balloon, i, t;
+      if(b && Math.abs(x-b.x) < 0.42 && y > b.y-0.6 && y < b.y+0.75){ b.lift = LIFT_S; react(b.x, b.y-0.4, pick(BUILDER_POKES.balloon)); sfx('hello'); return; }
+      for(i=0;i<trains.length;i++){
+        t = trains[i];
+        var hit = near(x, y, t.x, t.y, 0.45) || t.carPos.some(function(cp){ return near(x, y, cp.x, cp.y, 0.42); });
+        if(hit){ react(t.x, t.y, pick(t.crew ? BUILDER_POKES.trainCrew : BUILDER_POKES.trainAuto).replace('{name}', t.name)); sfx('toot'); return; }
+      }
+      for(i=0;i<cows.length;i++) if(near(x, y, cows[i].x, cows[i].y, 0.4)){ cows[i].hop = HOP_S; cows[i].face *= -1; react(cows[i].x, cows[i].y, pick(BUILDER_POKES.cow)); sfx('moo'); return; }
+      for(i=0;i<ducks.length;i++) if(near(x, y, ducks[i].x, ducks[i].y, 0.38)){ ducks[i].face *= -1; react(ducks[i].x, ducks[i].y, pick(BUILDER_POKES.duck)); sfx('quack'); return; }
+      if(deco[r][c]==='house'){ react(c+0.5, r+0.4, pick(BUILDER_POKES.house)); sfx('hello'); return; }
+      var tt = terrain[r][c];
+      if(tt==='hill'){ react(c+0.5, r+0.3, pick(BUILDER_POKES.hill)); sfx('echo'); return; }
+      if(grid[r][c]){ react(c+0.5, r+0.5, pick(BUILDER_POKES.track)); sfx('clack'); return; }
+      if(tt==='river' || tt==='roadbridge'){ if(!reduce) effects.push({kind:'ring', x:x, y:y, ttl:EFFECT_S}); react(x, y, pick(BUILDER_POKES.river)); sfx('splash'); return; }
+      if(tt==='road'){ react(x, y, pick(BUILDER_POKES.road)); sfx('honk'); return; }
+      if(!reduce) effects.push({kind:'flowers', x:x, y:y, ttl:EFFECT_S});
+      react(x, y, pick(BUILDER_POKES.grass)); sfx('pop');
+    }
+
+    // ── undo ─────────────────────────────────────────────────────────────────
+    // Remembers the track and where each train was (not the critters) before
+    // each change. A stroke that changed nothing is dropped again when it ends.
+    function snapshot(){
+      return JSON.stringify({g:grid, t:trains.map(function(t){ return {r:t.r, c:t.c, name:t.name, coaches:t.coaches}; })});
+    }
+    function remember(){
+      undoStack.push(snapshot());
+      if(undoStack.length > UNDO_MAX) undoStack.shift();
+      undoButton();
+    }
+    function forgetIfSame(){
+      if(undoStack.length && undoStack[undoStack.length-1]===snapshot()){ undoStack.pop(); undoButton(); }
+    }
+    function undoButton(){ var b = document.getElementById('bld-undo'); if(b) b.disabled = !undoStack.length; }
+    function undo(){
+      if(!undoStack.length){ say('Nothing to undo yet.'); return; }
+      if(picked){ dropAt(picked.r, picked.c); }
+      var snap = JSON.parse(undoStack.pop()), keep = {};
+      grid = snap.g;
+      trains.forEach(function(t){ keep[t.name] = t; });
+      trains = snap.t.filter(function(s){ return grid[s.r][s.c]; }).map(function(s){
+        var t = keep[s.name] || {from:null, to:null, t:0, wait:0, dwell:0, dwelled:false, turn:0, name:s.name, ang:0, tooted:false, coaches:s.coaches, load:0};
+        t.r = s.r; t.c = s.c; t.x = s.c+0.5; t.y = s.r+0.5;
+        return t;
+      });
+      trains.forEach(function(t){ t.from = null; t.t = 0; t.wait = 0; t.dwell = 0; t.to = exitFor(t, grid[t.r][t.c], null); t.trail = []; t.carPos = []; t.cells = []; });
+      kbLast = null;
+      undoButton();
+      changed();
+      say('Undone.');
+    }
+
+    // ── missions ─────────────────────────────────────────────────────────────
+    function missionStats(count){
+      var longest = 0;
+      lines.forEach(function(l){ if(l.cells > longest) longest = l.cells; });
+      return {trains:trains.length, bridges:count.bridge, tunnels:count.tunnel, riders:riders,
+        auto:trains.filter(function(t){ return !t.crew; }).length, longest:longest, spooked:tally.spooked, cleared:tally.cleared};
+    }
+    function missions(count){
+      var st = missionStats(count), won = 0, html = '';
+      BUILDER_MISSIONS.forEach(function(m){
+        var have = st[m.stat] || 0;
+        if(!badges[m.id] && have >= m.goal){ badges[m.id] = true; earned(m); }
+        var done = !!badges[m.id]; if(done) won++;
+        html += '<li class="bld-m'+(done?' done':'')+'"><span class="ic" aria-hidden="true">'+(done?'✓':'')+'</span>'+m.label
+          + '<span class="pg">'+(done ? 'done' : Math.min(have, m.goal)+' / '+m.goal)+'</span></li>';
+      });
+      var el = document.getElementById('bld-missions');
+      if(el) el.innerHTML = '<div class="bld-mh"><span>Missions</span><b>'+won+' of '+BUILDER_MISSIONS.length+' badges</b></div><ul class="bld-ml">'+html+'</ul>';
+    }
+    function earned(m){
+      sfx('ding');
+      announce('Badge earned: '+m.label+'.');
+      if(reduce){ say('Badge earned: '+m.label+'!'); return; }
+      bubble(cols/2, 1.2, 'Badge: '+m.label+'!');
+      for(var i=0;i<24;i++){
+        var a = Math.random()*Math.PI*2, v = 1 + Math.random()*2;
+        confetti.push({x:cols/2, y:0.9, vx:Math.cos(a)*v, vy:Math.sin(a)*v - 1.5, spin:Math.random()*6, color:['#f4b740','#34d17a','#ffffff'][i%3], ttl:CONFETTI_S*0.7});
+      }
+    }
+
     // Bubbles are drawn in device pixels, not cell units, so the lettering
     // stays crisp and readable at every board size.
     function drawBubble(b){
@@ -4326,18 +4681,20 @@
       }
       // Underground trains show faintly through the ground.
       ctx.globalAlpha = 0.35;
-      trains.forEach(function(t){ var p = grid[t.r][t.c]; if(p && p.k==='tunnel') drawTrain(t); });
+      drawTrainsOn(function(k){ return k==='tunnel'; });
       ctx.globalAlpha = 1;
       ducks.forEach(function(d){ drawDuck(d, time); });
       cars.forEach(drawCar);
       cows.forEach(drawCow);
-      trains.forEach(function(t){ var p = grid[t.r][t.c]; if(p && p.k!=='tunnel' && p.k!=='bridge') drawTrain(t); });
+      effects.forEach(drawEffect);
+      drawTrainsOn(function(k){ return k!=='tunnel' && k!=='bridge'; });
       ctx.setTransform(1,0,0,1,0,0);
       ctx.drawImage(bridgeLayer, 0, 0);
       ctx.setTransform(canvas.width/cols, 0, 0, canvas.height/rows, 0, 0);
-      trains.forEach(function(t){ var p = grid[t.r][t.c]; if(p && p.k==='bridge') drawTrain(t); });
+      drawTrainsOn(function(k){ return k==='bridge'; });
       clouds.forEach(drawCloud);
       if(balloon) drawBalloon(balloon, time);
+      drawFalling();
       drawNight(darkness(), time);
       drawConfetti();
       bubbles.forEach(drawBubble);
@@ -4365,6 +4722,14 @@
       fireflies.forEach(function(f){ f.a += (Math.random()-0.5)*dt*3; f.x = (f.x + Math.cos(f.a)*FIREFLY_SPEED*dt + cols) % cols; f.y = (f.y + Math.sin(f.a)*FIREFLY_SPEED*dt + rows) % rows; });
       confetti.forEach(function(q){ q.vy += GRAVITY*dt; q.x += q.vx*dt; q.y += q.vy*dt; q.vx *= 0.985; q.spin += dt*9; q.ttl -= dt; });
       confetti = confetti.filter(function(q){ return q.ttl > 0; });
+      falling.forEach(function(f){
+        f.ph += dt*2; f.y += FALL_SPEED*f.sp*dt; f.x += Math.sin(f.ph)*0.25*dt;
+        if(f.y > rows){ f.y = -0.1; f.x = Math.random()*cols; }
+      });
+      cows.forEach(function(cow){ if(cow.hop > 0) cow.hop -= dt; });
+      if(balloon && balloon.lift > 0) balloon.lift -= dt;
+      effects.forEach(function(e){ e.ttl -= dt; });
+      effects = effects.filter(function(e){ return e.ttl > 0; });
       bubbles.forEach(function(b){ b.ttl -= dt; });
       bubbles = bubbles.filter(function(b){ return b.ttl > 0; });
       riderClock += dt;
@@ -4425,7 +4790,8 @@
         }
       }
       trains = trains.filter(function(t){ return inB(t.r,t.c) && grid[t.r][t.c]; });
-      trains.forEach(function(t){ t.from = null; t.t = 0; t.to = exitFor(t, grid[t.r][t.c], null); });
+      trains.forEach(function(t){ t.from = null; t.t = 0; t.to = exitFor(t, grid[t.r][t.c], null); t.trail = []; t.carPos = []; t.cells = []; });
+      undoStack = []; undoButton();               // old snapshots belong to the old board size
       cursor.r = Math.min(cursor.r, rows-1); cursor.c = Math.min(cursor.c, cols-1);
       bubbles = []; picked = null; kbLast = null;
       spawnCritters();
@@ -4530,11 +4896,15 @@
       focused = false;                                  // the cursor is for keys; hide it while pointing
       var k = cellAt(e);
       cursor.r = k.r; cursor.c = k.c;
+      if(tool==='poke'){ poke(k.x, k.y, k.r, k.c); if(!running) frame(0); return; }
       if(tool==='train'){ trainToggle(k.r,k.c); changed(); return; }
       if(tool==='move'){
+        remember();
         if(pickUp(k.r,k.c)){ ghost = {x:k.x, y:k.y}; canvas.setPointerCapture(e.pointerId); changed(); }
+        else forgetIfSame();
         return;
       }
+      remember();
       stroke = {last:null, at:[k.r,k.c]};
       useTool(stroke, k.r, k.c);
       canvas.setPointerCapture(e.pointerId);
@@ -4549,9 +4919,9 @@
       changed();
     });
     function endStroke(e){
-      if(picked){ var k = cellAt(e); dropAt(k.r, k.c); changed(); }
+      if(picked){ var k = cellAt(e); dropAt(k.r, k.c); forgetIfSame(); changed(); }
       if(stroke && stroke.last && BUILD_TOOLS.indexOf(tool)!==-1) linkLooseEnds(stroke.last[0], stroke.last[1]);
-      if(stroke){ stroke = null; changed(); }
+      if(stroke){ stroke = null; forgetIfSame(); changed(); }
     }
     canvas.addEventListener('pointerup', endStroke);
     canvas.addEventListener('pointercancel', function(){ if(picked) dropAt(picked.r, picked.c); stroke = null; changed(); });
@@ -4577,8 +4947,11 @@
         if(!running) frame(0);
         return;
       }
+      if(e.key==='z' || e.key==='Z'){ e.preventDefault(); undo(); return; }
       if(e.key==='Enter' || e.key===' '){
         e.preventDefault();
+        if(tool==='poke'){ poke(cursor.c+0.5, cursor.r+0.5, cursor.r, cursor.c); if(!running) frame(0); return; }
+        if(tool!=='train' && !(tool==='move' && picked)) remember();   // a drop finishes the pick-up's change
         if(tool==='train') trainToggle(cursor.r, cursor.c);
         else if(tool==='move'){
           if(picked) dropAt(cursor.r, cursor.c);
@@ -4588,6 +4961,7 @@
           useTool(st, cursor.r, cursor.c);
           kbLast = st.last;
         }
+        forgetIfSame();
         changed();
         return;
       }
@@ -4614,7 +4988,7 @@
       if(picked) dropAt(picked.r, picked.c);
       document.querySelectorAll('.bld-tool').forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-tool')===id ? 'true' : 'false'); });
       clearTimeout(msgTimer); showTip();
-      canvas.style.cursor = id==='move' ? 'grab' : id==='train' ? 'pointer' : 'crosshair';
+      canvas.style.cursor = id==='move' ? 'grab' : (id==='train' || id==='poke') ? 'pointer' : 'crosshair';
     }
     var bar = document.getElementById('bld-tools');
     bar.innerHTML = BUILDER_TOOLS.map(function(T){
@@ -4626,9 +5000,32 @@
     });
     var sizeInput = document.getElementById('bld-size');
     sizeInput.addEventListener('input', function(){ setSize(parseInt(sizeInput.value, 10), true); start(); });
-    document.getElementById('bld-sample').addEventListener('click', function(){ sampleLine(); start(); });
+    document.getElementById('bld-sample').addEventListener('click', function(){ remember(); sampleLine(); start(); });
     document.getElementById('bld-clear').addEventListener('click', function(){
-      grid = emptyGrid(); trains = []; kbLast = null; changed(); say('Track cleared. The valley is all yours.');
+      remember();
+      grid = emptyGrid(); trains = []; kbLast = null; changed(); say('Track cleared. The valley is all yours. Undo brings it back.');
+    });
+    document.getElementById('bld-undo').addEventListener('click', undo);
+    var seasonBtn = document.getElementById('bld-season');
+    seasonBtn.addEventListener('click', function(){
+      seasonIdx = (seasonIdx + 1) % BUILDER_SEASONS.length;
+      seasonBtn.textContent = 'Season: ' + season().label;
+      makeFalling();
+      paintLayers();
+      if(!running) frame(0);
+      say('It’s ' + season().label.toLowerCase() + ' in the valley.');
+    });
+    var soundBtn = document.getElementById('bld-sound');
+    soundBtn.addEventListener('click', function(){
+      soundOn = !soundOn;
+      if(soundOn && !audio){
+        try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch(err){ audio = null; }
+      }
+      if(soundOn && !audio){ soundOn = false; say('This browser can’t play the sounds.'); }
+      if(audio && audio.resume) audio.resume();
+      soundBtn.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+      soundBtn.textContent = soundOn ? 'Sound on' : 'Sound off';
+      if(soundOn) sfx('toot');
     });
 
     // ── readout ──────────────────────────────────────────────────────────────
@@ -4660,6 +5057,7 @@
       document.getElementById('bld-stats').innerHTML = stats.map(function(s){
         return '<div class="bld-stat'+(s.warn?' warn':'')+'"><div class="n">'+s.n+'</div><div class="l">'+s.l+'</div></div>';
       }).join('');
+      if(inited) missions(count);
     }
 
     // ── start / stop ─────────────────────────────────────────────────────────
