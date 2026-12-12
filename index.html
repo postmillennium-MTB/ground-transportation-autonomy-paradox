@@ -1256,6 +1256,11 @@
   #bld-canvas{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair;image-rendering:pixelated}
   #bld-canvas:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
   .bld-hint{font-size:13px;color:var(--ink-dim);margin:8px 0 0;min-height:1.5em}
+  .bld-place{margin:0 0 6px;font-family:Georgia,serif;font-style:italic;font-size:15px;color:var(--ink)}
+  .bld-link{display:block;width:100%;box-sizing:border-box;margin:0 0 12px;padding:7px 9px;border:1px solid var(--line-solid);
+    border-radius:5px;background:transparent;color:var(--ink);font-family:'IBM Plex Mono',monospace;font-size:16px}
+  .bld-link[hidden]{display:none}
+  .bld-link:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
   .bld-hint b{color:var(--ink)}
   .bld-out{
     display:grid;grid-template-columns:1fr;gap:12px;margin-top:14px;
@@ -2334,14 +2339,19 @@
         <button class="bld-btn" id="bld-clear" type="button">Clear track</button>
         <button class="bld-btn" id="bld-season" type="button">Season: Summer</button>
         <button class="bld-btn" id="bld-sound" type="button" aria-pressed="false">Sound off</button>
+        <button class="bld-btn" id="bld-speed" type="button" aria-pressed="false" aria-keyshortcuts="P">Speed: Normal</button>
+        <button class="bld-btn" id="bld-postcard" type="button">Postcard</button>
+        <button class="bld-btn" id="bld-share" type="button">Share link</button>
       </div>
+      <input class="bld-link" id="bld-link" type="text" readonly hidden aria-label="Link to this valley">
+      <p class="bld-place" id="bld-place"></p>
 
       <div class="bld-stage">
         <canvas id="bld-canvas" tabindex="0" role="application"
           aria-label="Track builder board"
           aria-describedby="bld-keys"></canvas>
       </div>
-      <p class="sr-only" id="bld-keys">Arrow keys move the cursor. Enter or Space uses the current tool and joins the piece to the one before it. Escape lifts the pen. Number keys 1 to 8 pick a tool. Z undoes the last change.</p>
+      <p class="sr-only" id="bld-keys">Arrow keys move the cursor. Enter or Space uses the current tool and joins the piece to the one before it. Escape lifts the pen. Number keys 1 to 8 pick a tool. Z undoes the last change. P pauses and restarts the valley.</p>
       <p class="bld-hint" id="bld-hint"></p>
       <p class="sr-only" id="bld-live" aria-live="polite"></p>
       <div class="bld-quest" id="bld-quest" role="region" aria-label="Narrator">
@@ -2733,7 +2743,7 @@
      tip:'<b>Add train:</b> tap your track to add a train. Tap a train to send it home.'},
     {id:'poke', label:'Say hi', key:'8',
      icon:['..kk....','..ksk...','..kskkk.','kkksssk.','ksssssk.','.kssssk.','..ksssk.','..kkkkk.'],
-     tip:'<b>Say hi:</b> tap a train, a cow, the wizard, the castle, a twinkle in the grass or anywhere in the valley and see what happens.'}
+     tip:'<b>Say hi:</b> tap a train, a cow, a station, a leaping fish, the wizard, the castle, a twinkle in the grass or anywhere in the valley and see what happens.'}
   ];
   // Paint for the tool icons above (fixed, so they read on light and dark themes).
   var BUILDER_ICON_INK = {r:'#7a8494',t:'#8a5a3b',d:'#b07a4a',w:'#4aa3df',g:'#5fae57',s:'#f2f2f2',
@@ -2774,7 +2784,7 @@
   // MISSIONS: badges to earn. `stat` names a running count the builder keeps
   // (trains, bridges, tunnels, riders, auto = driverless trains right now,
   // longest = pieces in the longest line, spooked = cows tooted off a
-  // crossing, cleared = level crossings lifted); a badge is earned when the
+  // crossing, cleared = level crossings lifted, postcards = postcards saved); a badge is earned when the
   // count reaches `goal`. Adding a mission is one entry.
   var BUILDER_MISSIONS = [
     {id:'first',   label:'Put a train on the line',          stat:'trains',  goal:1},
@@ -2785,7 +2795,8 @@
     {id:'riders',  label:'Carry 25 riders',                  stat:'riders',  goal:25},
     {id:'cows',    label:'Toot 3 cows off a crossing',       stat:'spooked', goal:3},
     {id:'fleet',   label:'Run 4 driverless trains at once',  stat:'auto',    goal:4},
-    {id:'long',    label:'Build a line 50 pieces long',      stat:'longest', goal:50}
+    {id:'long',    label:'Build a line 50 pieces long',      stat:'longest', goal:50},
+    {id:'postcard',label:'Send a postcard from the valley',  stat:'postcards', goal:1}
   ];
 
   // SAY HI: what things say when tapped with the Say hi tool. One line is
@@ -2801,6 +2812,8 @@
     river:     ['*splash*'],
     road:      ['Beep beep!'],
     track:     ['Clickety-clack.'],
+    fish:      ['Blub!', '*sploosh*', 'Can’t stop, swimming!'],
+    bird:      ['Tweet!', 'Caw!', 'Squeak!'],
     grass:     ['*pop*']
   };
 
@@ -2876,6 +2889,7 @@
       answer:['answer','guess','reply'],
       inventory:['inventory','inv','i','items','pockets','bag'],
       score:['score','points'],
+      time:['time','clock','hour','when'],
       help:['help','h','?','commands','hint'],
       jump:['jump','hop'], sleep:['sleep','nap','rest'], eat:['eat','lick','drink'],
       swim:['swim','dive'], dance:['dance','sing'], climb:['climb'], xyzzy:['xyzzy','plugh','abracadabra']
@@ -2890,7 +2904,9 @@
       wizard:['wizard','fennimore','man','old','beard'], troll:['troll','grumbleknot','bridge','bridges'],
       dragon:['dragon','dragons'], sky:['sky','stars','clouds','cloud','sun','moon','rainbow'],
       me:['me','self','myself','yourself'], valley:['valley','room','everything','all'],
-      whistle:['whistle'], lantern:['lantern','lamp'], pebble:['pebble','stone']
+      whistle:['whistle'], lantern:['lantern','lamp'], pebble:['pebble','stone'],
+      fish:['fish','fishes','trout'], bird:['bird','birds','bat','bats','flock'],
+      station:['station','stations','platform','platforms','town','towns'], clock:['clock','watch','time']
     }
   };
 
@@ -2913,6 +2929,9 @@
     takeWhat:'Take what?',
     nothere:'You don’t see any {w} here.',
     noTrains:'No trains yet. Pick Add train and tap your track.',
+    time:'The valley clock says {t}.',
+    noStations:'No stations yet. Pick the Station tool and tap your track.',
+    stations:'Stations on your line: {list}.',
     look:{
       base:'A toy-box valley spreads out before you: a river, two roads, {cows} cows and {trains}. Snowy peaks rise to the north-east.',
       castle:'A tiny castle stands at the edge of the meadow.',
@@ -2936,6 +2955,8 @@
       wizard:'Fennimore the Befuddled: purple robe, starry hat, beard you could lose a sandwich in.',
       troll:'A small green troll peeks out from under the bridge. He looks like he knows a riddle or three.',
       dragon:'A dragon about the size of a large dog, green, with a sweet tooth for sunsets.',
+      fish:'Orange fish live in the river. Every so often one leaps out to see how the trains are doing.',
+      bird:'A little flock crosses the sky now and then. After dark, the flock is bats.',
       sky:'Clouds, a balloon, and at night a great many fireflies.',
       me:'You look as dashing as ever, if a little pixelated.',
       valley:''
@@ -2989,6 +3010,48 @@
       sleep:'The dragon opens one eye. “Five more minutes…”',
       fly:'“Wheee!” The dragon loops over the valley, its little flame lighting the night.'
     }
+  };
+
+  // ── VALLEY EXTRAS ──────────────────────────────────────────────────────────
+  // PLACE NAMES: every board size gets a valley name and every station gets a
+  // town name, built from one start and one end below (picked by position, so
+  // the same cell always gets the same name). All made up. Adding a name part
+  // is one entry; keep the starts and ends short so names fit a bubble.
+  var BUILDER_PLACE_NAMES = {
+    starts: ['Thistle','Bramble','Clover','Fern','Muddle','Pepper','Willow','Honey','Button','Puddle',
+             'Juniper','Nettle','Marble','Tumble','Sorrel','Wobble','Biscuit','Acorn','Pickle','Dapple'],
+    ends:   ['combe','down','wick','brook','ford','hollow','bury','mere','field','stead','ton','dale'],
+    valley: ['Valley','Vale','Glen','Dell']
+  };
+
+  // SPEEDS: the Speed button steps through these in order. `steps` is how many
+  // simulation steps run per frame (0 freezes the valley, 2 runs it twice as
+  // fast). Running extra steps, instead of one bigger step, keeps trains from
+  // skipping past stations. The first entry is where it starts.
+  var BUILDER_SPEEDS = [
+    {id:'normal', label:'Speed: Normal', steps:1, say:'Back to normal speed.'},
+    {id:'fast',   label:'Speed: Fast',   steps:2, say:'Fast forward! Everything runs twice as fast.'},
+    {id:'paused', label:'Paused',        steps:0, say:'Paused. The valley holds still, which makes a nice postcard.'}
+  ];
+
+  // EXTRAS COPY: words for the clock, station stops, postcards and share links.
+  // {braces} are filled in by the code.
+  var BUILDER_EXTRAS = {
+    place:      'Welcome to {name}',
+    arrive:     '{name}!',
+    arriveRiders:'{name}! +{n}',
+    station:    ['This is {name} station. Mind the gap!', 'Welcome to {name}! Next train soon.', '{name}, all change!'],
+    am:'AM', pm:'PM',
+    postcardTitle:'Greetings from {name}!',
+    postcardFoot:'Built on the Rail Automation Paradox · postmillenniumrenaissance.com',
+    postcardFile:'valley-postcard.png',
+    postcardSaid:'Postcard saved. Look in your downloads.',
+    postcardFail:'This browser wouldn’t save the postcard. A screenshot works too.',
+    shareCopied:'Link copied! Anyone who opens it gets this valley: its size, season, track and trains.',
+    shareShow:  'Here’s the link to this valley. Copy it from the box above.',
+    shareEmpty: 'Lay some track first, then share it.',
+    shareLoaded:'Here’s the valley someone shared with you. Add to it, or press Clear track to start your own.',
+    shareBad:   'That valley link didn’t make sense, so here’s a fresh valley instead.'
   };
 
   // Readout copy. {n} = trains, {a} = driverless trains, {x} = how often the
@@ -3936,6 +3999,18 @@
     var CASTLE_OPEN_S = 4;        // seconds the drawbridge stays down after a knock
     var CMD_MAX = 60;             // longest command the narrator reads, in characters
     var CMD_PLACEHOLDER = 'Type a command, like LOOK or HELP';
+    var CLOCK_STEP_MIN = 10;      // the clock moves in steps of this many minutes; 1 makes it flicker
+    var PUFF_EVERY_S = 0.45;      // seconds between steam puffs from a rolling engine
+    var PUFF_S = 1.4;             // seconds a puff lasts while it rises and fades
+    var PUFF_RISE = 0.35;         // cells per second a puff rises
+    var MAX_PUFFS = 60;           // oldest puff goes past this, so 8 trains can't fill the sky
+    var FISH_EVERY_S = 7;         // on average, a fish leaps once in this many seconds
+    var FISH_S = 0.9;             // seconds a fish is in the air
+    var FISH_HOP = 0.4;           // cells a fish travels along the river in one leap
+    var FLOCK_EVERY_S = 18;       // on average, a flock crosses the sky once in this many seconds
+    var FLOCK_SPEED = 0.9;        // cells per second the flock flies
+    var FLOCK_SIZE = 5;           // birds (or bats) in a flock
+    var SHARE_VERSION = 1;        // first field of a share link; bump it if the link format ever changes
 
     // The valley's toy-box palette. Fixed in every theme on purpose (see CSS);
     // only the trains read theme variables.
@@ -3965,11 +4040,12 @@
     var roadX = 0, roadY = 0;
     var trains = [], cars = [], cows = [], ducks = [], clouds = [], bubbles = [];
     var fireflies = [], confetti = [], balloon = null, dayClock = 0;
-    var falling = [], effects = [], undoStack = [], badges = {}, tally = {spooked:0, cleared:0};
+    var falling = [], effects = [], undoStack = [], badges = {}, tally = {spooked:0, cleared:0, postcards:0};
     var seasonIdx = 0, soundOn = false, audio = null;
     var castle = null, royal = false, castleOpen = 0, wizard = null, dragon = null, trollCell = null;
     var treasures = {}, held = [], scored = {}, score = 0, pendingPts = 0;
     var riddleIdx = 0, riddleAsked = false, goldSpell = false, rainbow = 0;
+    var speedIdx = 0, puffs = [], fish = null, flock = null;
     for(var si=0;si<BUILDER_SEASONS.length;si++) if(BUILDER_SEASONS[si].start){ seasonIdx = si; break; }
     function season(){ return BUILDER_SEASONS[seasonIdx]; }
     var tool = 'track', riders = 0, trainSerial = 0, riderClock = 0;
@@ -4171,6 +4247,7 @@
       effects = [];
       placeTreasures(); placeDragon(); placeWizard();
       rainbow = 0; castleOpen = 0;
+      puffs = []; fish = null; flock = null;
       makeFalling();
     }
     // Confetti and a cheer. Skipped under reduced motion; the verdict box
@@ -4316,7 +4393,9 @@
           // Everyone aboard gets off, then the platform boards (the seats only
           // show riders; the count of riders carried has no seat limit).
           t.load = 0;
-          if(p.waiting > 0){ riders += p.waiting; t.load = Math.min(p.waiting, t.coaches*SEATS_PER_COACH); bubble(t.c+0.5, t.r+0.5, '+'+p.waiting+(p.waiting===1?' rider':' riders')); p.waiting = 0; }
+          var town = stationName(t.r, t.c);
+          if(p.waiting > 0){ riders += p.waiting; t.load = Math.min(p.waiting, t.coaches*SEATS_PER_COACH); bubble(t.c+0.5, t.r+0.5, fillIn(BUILDER_EXTRAS.arriveRiders, {name:town, n:p.waiting})); p.waiting = 0; }
+          else bubble(t.c+0.5, t.r+0.5, fillIn(BUILDER_EXTRAS.arrive, {name:town}));
           return;
         }
         if(t.t < 1) return;
@@ -4537,9 +4616,11 @@
       if(stationAxis(p)==='h'){
         box(g, c, r+0.02, 1.01, 0.2, INK.platform); box(g, c, r+0.78, 1.01, 0.2, INK.platform);
         box(g, c, r, 1.01, 0.07, INK.canopy);
+        box(g, c+0.6, r+0.86, 0.3, 0.1, '#ffffff'); box(g, c+0.63, r+0.895, 0.24, 0.03, '#2a4a7a');   // name board
       } else {
         box(g, c+0.02, r, 0.2, 1.01, INK.platform); box(g, c+0.78, r, 0.2, 1.01, INK.platform);
         box(g, c, r, 0.07, 1.01, INK.canopy);
+        box(g, c+0.86, r+0.6, 0.1, 0.3, '#ffffff'); box(g, c+0.895, r+0.63, 0.03, 0.24, '#2a4a7a');
       }
     }
 
@@ -4816,6 +4897,8 @@
         if(hit){ react(t.x, t.y, pick(t.crew ? BUILDER_POKES.trainCrew : BUILDER_POKES.trainAuto).replace('{name}', t.name)); sfx('toot'); return; }
       }
       for(i=0;i<cows.length;i++) if(near(x, y, cows[i].x, cows[i].y, 0.4)){ cows[i].hop = HOP_S; cows[i].face *= -1; react(cows[i].x, cows[i].y, pick(BUILDER_POKES.cow)); sfx('moo'); return; }
+      if(fish){ var fx = fishXY(); if(near(x, y, fx.x, fx.y, 0.4)){ react(fx.x, fx.y, pick(BUILDER_POKES.fish)); sfx('splash'); return; } }
+      if(flock && near(x, y, flock.x - 0.5, flock.y, 0.8)){ react(flock.x, flock.y, pick(BUILDER_POKES.bird)); sfx('hello'); return; }
       for(i=0;i<ducks.length;i++) if(near(x, y, ducks[i].x, ducks[i].y, 0.38)){ ducks[i].face *= -1; react(ducks[i].x, ducks[i].y, pick(BUILDER_POKES.duck)); sfx('quack'); return; }
       if(trollCell && trollCell.r===r && trollCell.c===c){ talkTroll(); return; }
       var found = treasureAt(r,c); if(found){ findTreasure(found); return; }
@@ -4823,6 +4906,7 @@
       if(deco[r][c]==='house'){ react(c+0.5, r+0.4, pick(BUILDER_POKES.house)); sfx('hello'); return; }
       var tt = terrain[r][c];
       if(tt==='hill'){ react(c+0.5, r+0.3, pick(BUILDER_POKES.hill)); sfx('echo'); return; }
+      if(grid[r][c] && grid[r][c].k==='station'){ react(c+0.5, r+0.5, fillIn(pick(BUILDER_EXTRAS.station), {name:stationName(r,c)})); sfx('ding'); return; }
       if(grid[r][c]){ react(c+0.5, r+0.5, pick(BUILDER_POKES.track)); sfx('clack'); return; }
       if(tt==='river' || tt==='roadbridge'){ if(!reduce) effects.push({kind:'ring', x:x, y:y, ttl:EFFECT_S}); react(x, y, pick(BUILDER_POKES.river)); sfx('splash'); return; }
       if(tt==='road'){ react(x, y, pick(BUILDER_POKES.road)); sfx('honk'); return; }
@@ -5081,6 +5165,12 @@
     }
     function look(noun, w, you){
       if(!noun || noun==='valley'){ lookAround(you); return; }
+      if(noun==='clock'){ narrate(fillIn(STORY.time, {t:clockText()}), you); return; }
+      if(noun==='station'){
+        var names = [];
+        for(var r=0;r<rows;r++) for(var c=0;c<cols;c++) if(grid[r][c] && grid[r][c].k==='station') names.push(stationName(r,c));
+        narrate(names.length ? fillIn(STORY.stations, {list:names.join(', ')}) : STORY.noStations, you); return;
+      }
       var it = itemById(noun);
       if(it){ narrate(held.indexOf(noun)!==-1 ? it.found : fillIn(STORY.notFound, {item:it.name}), you); return; }
       if(!present(noun)){ narrate(fillIn(STORY.nothere, {w:w}), you); return; }
@@ -5099,7 +5189,8 @@
         var t = pick(trains); sfx('toot');
         narrate(pick(t.crew ? BUILDER_POKES.trainCrew : BUILDER_POKES.trainAuto).replace('{name}', t.name), you); return;
       }
-      var said = {cow:'cow', duck:'duck', house:'house', hill:'hill', balloon:'balloon', river:'river', road:'road', track:'track'}[noun];
+      if(noun==='station' || noun==='clock'){ look(noun, w, you); return; }
+      var said = {cow:'cow', duck:'duck', house:'house', hill:'hill', balloon:'balloon', river:'river', road:'road', track:'track', fish:'fish', bird:'bird'}[noun];
       narrate(said ? pick(BUILDER_POKES[said]) : STORY.talkWhom, you);
     }
     function take(noun, w, you){
@@ -5119,6 +5210,7 @@
       switch(verb){
         case 'help':      narrate(STORY.help, text); return;
         case 'score':     narrate(fillIn(STORY.score, {s:score, t:POINTS_TOTAL}), text); return;
+        case 'time':      narrate(fillIn(STORY.time, {t:clockText()}), text); return;
         case 'inventory': narrate(held.length ? fillIn(STORY.carrying, {list:held.map(function(id){ return itemById(id).name; }).join(', ')}) : STORY.pockets, text); return;
         case 'answer':    answerRiddle(w, text); return;
         case 'look':      look(noun, w || text, text); return;
@@ -5227,6 +5319,239 @@
       ctx.restore();
     }
 
+    // ── valley extras: names, clock, speed, puffs, wildlife, postcard, share ─
+    // Names come from the cell's position, so a station keeps its name through
+    // moves, undo and resizes without being stored anywhere.
+    function placeName(a, b, k){
+      var P = BUILDER_PLACE_NAMES;
+      return P.starts[Math.floor(hash(a, b, k)*P.starts.length)] + P.ends[Math.floor(hash(b, a, k+1)*P.ends.length)];
+    }
+    function stationName(r, c){ return placeName(r, c, 7); }
+    function valleyName(){
+      var P = BUILDER_PLACE_NAMES;
+      return placeName(cols, 3, 11) + ' ' + P.valley[Math.floor(hash(cols, 5, 13)*P.valley.length)];
+    }
+    function showPlace(){ var el = document.getElementById('bld-place'); if(el) el.textContent = fillIn(BUILDER_EXTRAS.place, {name:valleyName()}); }
+
+    // The clock reads the same day cycle as the sky: dayClock 0 is noon.
+    function clockText(){
+      var phase = (dayClock % DAY_LENGTH_S) / DAY_LENGTH_S;
+      var mins = Math.floor(((12 + phase*24) % 24) * 60 / CLOCK_STEP_MIN) * CLOCK_STEP_MIN;
+      var h = Math.floor(mins/60), m = mins % 60, h12 = h % 12 || 12;
+      return h12 + ':' + (m < 10 ? '0' : '') + m + ' ' + (h < 12 ? BUILDER_EXTRAS.am : BUILDER_EXTRAS.pm);
+    }
+    // Drawn in device pixels, top-left, like the speech bubbles, so it stays crisp.
+    function drawClock(){
+      var k = dpr, fs = 11*k, pad = 5*k, text = clockText(), night = darkness() > NIGHT_DARK*0.4;
+      ctx.save(); ctx.setTransform(1,0,0,1,0,0);
+      ctx.font = '600 '+fs+'px "IBM Plex Mono", monospace';
+      var w = ctx.measureText(text).width + pad*3 + fs, h = fs + pad*1.4, x = 6*k, y = 6*k;
+      ctx.globalAlpha = 0.88; box(ctx, x, y, w, h, INK.bubble); ctx.globalAlpha = 1;
+      ctx.strokeStyle = INK.bubbleInk; ctx.lineWidth = k; ctx.strokeRect(x+0.5*k, y+0.5*k, w-k, h-k);
+      var ix = x + pad + fs*0.45, iy = y + h/2, ir = fs*0.38;
+      ctx.fillStyle = night ? '#9fb3d9' : INK.amber;
+      ctx.beginPath(); ctx.arc(ix, iy, ir, 0, Math.PI*2); ctx.fill();
+      if(night){ ctx.fillStyle = INK.bubble; ctx.beginPath(); ctx.arc(ix + ir*0.45, iy - ir*0.3, ir*0.8, 0, Math.PI*2); ctx.fill(); }
+      ctx.fillStyle = INK.bubbleInk; ctx.textBaseline = 'middle'; ctx.fillText(text, ix + ir + pad, iy + 0.5*k);
+      ctx.restore();
+    }
+
+    function speedButton(){
+      var b = document.getElementById('bld-speed'), S = BUILDER_SPEEDS[speedIdx];
+      if(!b) return;
+      b.textContent = S.label;
+      b.setAttribute('aria-pressed', S.steps===0 ? 'true' : 'false');
+    }
+    function setSpeed(i){
+      speedIdx = (i + BUILDER_SPEEDS.length) % BUILDER_SPEEDS.length;
+      speedButton();
+      say(BUILDER_SPEEDS[speedIdx].say);
+    }
+    function pauseToggle(){
+      var paused = BUILDER_SPEEDS[speedIdx].steps===0, i;
+      for(i=0;i<BUILDER_SPEEDS.length;i++) if((BUILDER_SPEEDS[i].steps===0) !== paused){ setSpeed(i); return; }
+    }
+
+    // Puffs of steam from each engine while it rolls in the open.
+    function puffTrains(dt){
+      if(reduce) return;
+      trains.forEach(function(t){
+        var p = grid[t.r] && grid[t.r][t.c];
+        if(!p || p.k==='tunnel' || t.dwell > 0 || t.wait > 0) return;
+        t.puff = (t.puff || 0) + dt;
+        if(t.puff < PUFF_EVERY_S) return;
+        t.puff = 0;
+        if(puffs.length >= MAX_PUFFS) puffs.shift();
+        puffs.push({x:t.x + Math.cos(t.ang)*0.12, y:t.y + Math.sin(t.ang)*0.12, vx:(Math.random()-0.5)*0.2, ttl:PUFF_S, gold:goldSpell});
+      });
+      puffs.forEach(function(f){ f.ttl -= dt; f.x += f.vx*dt; f.y -= PUFF_RISE*dt; });
+      puffs = puffs.filter(function(f){ return f.ttl > 0; });
+    }
+    function drawPuffs(){
+      puffs.forEach(function(f){
+        var u = 1 - f.ttl/PUFF_S;
+        ctx.globalAlpha = 0.7*(1-u);
+        ctx.fillStyle = f.gold ? '#fff1b8' : '#e9edf2';   // a touch of grey so puffs show on winter snow
+        ctx.beginPath(); ctx.arc(f.x, f.y, 0.07 + u*0.16, 0, Math.PI*2); ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+    }
+
+    // A fish now and then, and a flock crossing the sky: birds by day, bats by night.
+    function wildlife(dt){
+      if(reduce) return;
+      if(fish){
+        fish.ttl -= dt;
+        if(fish.ttl <= 0){ effects.push({kind:'ring', x:fish.x + FISH_HOP, y:fish.y, ttl:EFFECT_S}); fish = null; }
+      } else if(Math.random() < dt/FISH_EVERY_S){
+        var s = randomCell(function(r,c){ return terrain[r][c]==='river' && inB(r,c+1) && terrain[r][c+1]==='river'; });
+        if(s){ fish = {x:s[1]+0.3, y:s[0]+0.55, ttl:FISH_S}; effects.push({kind:'ring', x:fish.x, y:fish.y, ttl:EFFECT_S}); }
+      }
+      if(flock){
+        flock.x += FLOCK_SPEED*dt;
+        if(flock.x > cols + 2) flock = null;
+      } else if(Math.random() < dt/FLOCK_EVERY_S){
+        flock = {x:-2, y:rows*(0.12 + Math.random()*0.4), bats:darkness() > NIGHT_DARK*0.45, n:FLOCK_SIZE};
+      }
+    }
+    function fishXY(){
+      var u = 1 - fish.ttl/FISH_S;
+      return {x:fish.x + FISH_HOP*u, y:fish.y - Math.sin(u*Math.PI)*0.35, a:Math.atan2(-Math.cos(u*Math.PI)*0.35*Math.PI, FISH_HOP), u:u};
+    }
+    function drawFish(){
+      if(!fish) return;
+      var f = fishXY();
+      ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.a);
+      box(ctx, -0.1, -0.04, 0.18, 0.08, '#f08a24'); box(ctx, -0.16, -0.06, 0.06, 0.12, '#f08a24');
+      box(ctx, 0.04, -0.02, 0.03, 0.03, INK.spot);
+      ctx.restore();
+    }
+    function drawFlock(time){
+      if(!flock) return;
+      ctx.strokeStyle = flock.bats ? '#1d2025' : '#3a3f47'; ctx.lineWidth = 0.04;
+      for(var i=0;i<flock.n;i++){
+        var row = Math.ceil(i/2), side = i%2 ? -1 : 1;
+        var x = flock.x - row*0.35, y = flock.y + side*row*0.22, flap = Math.sin(time*(flock.bats ? 14 : 8) + i)*0.07;
+        ctx.beginPath(); ctx.moveTo(x-0.12, y-0.04-flap); ctx.lineTo(x, y+0.02); ctx.lineTo(x+0.12, y-0.04-flap); ctx.stroke();
+        if(flock.bats) box(ctx, x-0.03, y-0.01, 0.06, 0.06, '#1d2025');
+      }
+    }
+
+    // A postcard: the board as it is now, with a border and a caption, saved as a PNG.
+    function postcard(){
+      var was = focused; focused = false; frame(performance.now()/1000); focused = was;
+      var k = dpr, pad = 18*k, cap = 46*k, pc = document.createElement('canvas');
+      pc.width = canvas.width + pad*2; pc.height = canvas.height + pad + cap;
+      var g = pc.getContext('2d');
+      g.fillStyle = '#fbf6ea'; g.fillRect(0, 0, pc.width, pc.height);
+      g.drawImage(canvas, pad, pad);
+      g.strokeStyle = '#2a2e35'; g.lineWidth = 2*k; g.strokeRect(pad, pad, canvas.width, canvas.height);
+      g.fillStyle = '#2a2e35'; g.textBaseline = 'middle';
+      g.font = '700 '+(17*k)+'px Georgia, serif';
+      g.fillText(fillIn(BUILDER_EXTRAS.postcardTitle, {name:valleyName()}), pad, pad + canvas.height + cap*0.42);
+      g.font = (10*k)+'px "IBM Plex Mono", monospace'; g.fillStyle = '#6b6f78';
+      g.fillText(BUILDER_EXTRAS.postcardFoot, pad, pad + canvas.height + cap*0.8);
+      function save(url, revoke){
+        var a = document.createElement('a');
+        a.href = url; a.download = BUILDER_EXTRAS.postcardFile;
+        document.body.appendChild(a); a.click(); a.remove();
+        if(revoke) setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+        tally.postcards++; readout(); sfx('ding'); say(BUILDER_EXTRAS.postcardSaid);
+      }
+      try {
+        if(pc.toBlob) pc.toBlob(function(b){ if(b) save(URL.createObjectURL(b), true); else say(BUILDER_EXTRAS.postcardFail); }, 'image/png');
+        else save(pc.toDataURL('image/png'), false);
+      } catch(err){ say(BUILDER_EXTRAS.postcardFail); }
+      if(!running) frame(0);
+    }
+
+    // Share links. A piece is one character of the URL-safe base64 alphabet:
+    // kind × 16 + its link bits (4 kinds × 16 = 64 letters, exactly). An empty
+    // cell is !, and a run of three or more is ~count~ (count in base 36). The hash reads #valley=1.cols.season.cells.trains,
+    // where trains are row,col pairs joined by *. Only track, trains, size and
+    // season travel; the score and treasures stay with whoever played.
+    var SHARE_ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+    var SHARE_KINDS = ['track','bridge','tunnel','station'];
+    function encodeValley(){
+      var out = '', run = 0, r, c;
+      function flush(){ if(run){ out += run < 3 ? '!!'.slice(0, run) : '~'+run.toString(36)+'~'; run = 0; } }
+      for(r=0;r<rows;r++) for(c=0;c<cols;c++){
+        var p = grid[r][c];
+        if(!p){ run++; continue; }
+        flush(); out += SHARE_ABC.charAt(SHARE_KINDS.indexOf(p.k)*16 + (p.L & 15));
+      }
+      flush();
+      return [SHARE_VERSION, cols, seasonIdx, out, trains.map(function(t){ return t.r+','+t.c; }).join('*')].join('.');
+    }
+    function decodeValley(s){
+      var f = s.split('.');
+      if(f.length !== 5 || f[0] !== String(SHARE_VERSION)) return null;
+      var n = parseInt(f[1], 10), sea = parseInt(f[2], 10);
+      if(!(n >= 8 && n <= 28 && n % 2 === 0) || !(sea >= 0 && sea < BUILDER_SEASONS.length)) return null;
+      var R = Math.max(MIN_ROWS, Math.round(n*ROWS_PER_COL)), cells = [], m, re = /~([0-9a-z]+)~|!|([A-Za-z0-9_-])/g, body = f[3], used = 0;
+      while((m = re.exec(body))){
+        used += m[0].length;
+        if(m[1]){ var k = parseInt(m[1], 36); if(!(k > 0) || cells.length + k > n*R) return null; while(k--) cells.push(null); }
+        else if(m[0]==='!') cells.push(null);
+        else { var v = SHARE_ABC.indexOf(m[2]); cells.push({k:SHARE_KINDS[v >> 4], L:v & 15}); }
+        if(cells.length > n*R) return null;
+      }
+      if(used !== body.length || cells.length !== n*R) return null;
+      var tr = f[4] ? f[4].split('*').slice(0, MAX_TRAINS).map(function(x){ var q = x.split(','); return [parseInt(q[0], 10), parseInt(q[1], 10)]; }) : [];
+      return {cols:n, season:sea, cells:cells, trains:tr};
+    }
+    // Rebuild a shared valley. Every piece is re-fitted to this valley's
+    // ground (the way a resize does), and links that don't meet are dropped.
+    function loadValley(v){
+      seasonIdx = v.season;
+      var sb = document.getElementById('bld-season'); if(sb) sb.textContent = 'Season: ' + season().label;
+      sizeInput.value = v.cols;
+      setSize(v.cols, false);
+      trains = []; trainSerial = 0;
+      var r, c;
+      for(r=0;r<rows;r++) for(c=0;c<cols;c++){
+        var p = v.cells[r*cols + c]; if(!p) continue;
+        var k = kindFor(p.k, r, c);
+        if(k.charAt(0)==='!') k = blockedDeco(r,c) ? null : BUILDER_TERRAIN[terrain[r][c]].plain;
+        if(!k) continue;
+        if(deco[r][c]) deco[r][c] = null;
+        grid[r][c] = {k:k, L:p.L, waiting:0};
+      }
+      for(r=0;r<rows;r++) for(c=0;c<cols;c++){
+        var q = grid[r][c]; if(!q) continue;
+        DIRS.forEach(function(d){
+          var nr = r+d.dr, nc = c+d.dc, o = inB(nr,nc) && grid[nr][nc];
+          if((q.L & d.b) && !(o && (o.L & opp(d.b)))) q.L &= ~d.b;
+        });
+      }
+      computeLines();
+      v.trains.forEach(function(rc){ if(inB(rc[0], rc[1]) && grid[rc[0]][rc[1]] && !trainAt(rc[0], rc[1])) addTrain(rc[0], rc[1]); });
+      makeFalling();
+      changed();
+    }
+    function shareLink(){
+      if(!grid.some(function(row){ return row.some(function(p){ return !!p; }); })){ say(BUILDER_EXTRAS.shareEmpty); return; }
+      var url = location.href.split('#')[0] + '#valley=' + encodeValley();
+      var box3 = document.getElementById('bld-link');
+      function show(){
+        box3.hidden = false; box3.value = url;
+        try { box3.focus(); box3.select(); } catch(err){}
+        say(BUILDER_EXTRAS.shareShow);
+      }
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(url).then(function(){ box3.hidden = true; say(BUILDER_EXTRAS.shareCopied); sfx('ding'); }, show);
+      } else show();
+    }
+    // A link opened with #valley=… opens this tab with that valley in it.
+    var sharedValley = null, sharedBad = false;
+    (function(){
+      var h = '';
+      try { h = location.hash || ''; } catch(err){}
+      if(h.indexOf('#valley=') !== 0) return;
+      sharedValley = decodeValley(decodeURIComponent(h.slice(8)));
+      sharedBad = !sharedValley;
+    })();
+
     // ── undo ─────────────────────────────────────────────────────────────────
     // Remembers the track and where each train was (not the critters) before
     // each change. A stroke that changed nothing is dropped again when it ends.
@@ -5265,7 +5590,7 @@
       var longest = 0;
       lines.forEach(function(l){ if(l.cells > longest) longest = l.cells; });
       return {trains:trains.length, bridges:count.bridge, tunnels:count.tunnel, riders:riders,
-        auto:trains.filter(function(t){ return !t.crew; }).length, longest:longest, spooked:tally.spooked, cleared:tally.cleared};
+        auto:trains.filter(function(t){ return !t.crew; }).length, longest:longest, spooked:tally.spooked, cleared:tally.cleared, postcards:tally.postcards};
     }
     function missions(count){
       var st = missionStats(count), won = 0, html = '';
@@ -5346,6 +5671,7 @@
       drawTrainsOn(function(k){ return k==='tunnel'; });
       ctx.globalAlpha = 1;
       ducks.forEach(function(d){ drawDuck(d, time); });
+      drawFish();
       cars.forEach(drawCar);
       if(castle) drawCastle(castle, time);
       cows.forEach(drawCow);
@@ -5357,7 +5683,9 @@
       ctx.drawImage(bridgeLayer, 0, 0);
       ctx.setTransform(canvas.width/cols, 0, 0, canvas.height/rows, 0, 0);
       drawTrainsOn(function(k){ return k==='bridge'; });
+      drawPuffs();
       clouds.forEach(drawCloud);
+      drawFlock(time);
       drawRainbow();
       if(balloon) drawBalloon(balloon, time);
       if(dragon){ if(reduce){ dragon.fly = darkness() > DRAGON_WAKE ? 1 : 0; dragonPos(); } drawDragon(dragon, time); }
@@ -5365,6 +5693,7 @@
       drawNight(darkness(), time);
       drawGlints(time);
       drawConfetti();
+      drawClock();
       bubbles.forEach(drawBubble);
       // The piece being moved follows the pointer.
       if(picked && ghost){
@@ -5406,10 +5735,10 @@
       if(rainbow > 0) rainbow -= dt;
       if(castleOpen > 0) castleOpen -= dt;
       if(balloon && balloon.lift > 0) balloon.lift -= dt;
+      puffTrains(dt);
+      wildlife(dt);
       effects.forEach(function(e){ e.ttl -= dt; });
       effects = effects.filter(function(e){ return e.ttl > 0; });
-      bubbles.forEach(function(b){ b.ttl -= dt; });
-      bubbles = bubbles.filter(function(b){ return b.ttl > 0; });
       riderClock += dt;
       if(riderClock >= RIDER_EVERY_S){
         riderClock = 0;
@@ -5423,7 +5752,10 @@
       if(!visible()){ running = false; return; }
       var dt = Math.min(MAX_DT, (now - lastT)/1000 || 0);
       lastT = now;
-      step(dt);
+      // Speech bubbles keep their own time, so a paused valley still clears them.
+      for(var n=0;n<BUILDER_SPEEDS[speedIdx].steps;n++) step(dt);
+      bubbles.forEach(function(b){ b.ttl -= dt; });
+      bubbles = bubbles.filter(function(b){ return b.ttl > 0; });
       frame(now/1000);
       requestAnimationFrame(loop);
     }
@@ -5475,6 +5807,7 @@
       spawnCritters();
       var out = document.getElementById('bld-size-out');
       if(out) out.textContent = cols+' × '+rows;
+      showPlace();
       canvas.setAttribute('aria-label', 'Track builder board, '+cols+' columns by '+rows+' rows');
       fitCanvas();
       changed();
@@ -5612,7 +5945,7 @@
       if(wizard && Math.floor(wizard.x)===c && Math.floor(wizard.y)===r) s += ', the wizard';
       if(trollCell && trollCell.r===r && trollCell.c===c) s += ', a troll under the bridge';
       if(dragon && dragon.fly < 0.5 && dragon.r===r && dragon.c===c) s += ', a sleeping dragon';
-      if(p) s += ', ' + (isCrossing(r,c) ? 'level crossing' : p.k);
+      if(p) s += ', ' + (isCrossing(r,c) ? 'level crossing' : p.k==='station' ? 'station: '+stationName(r,c) : p.k);
       if(trains.some(function(t){ return t.r===r && t.c===c; })) s += ', a train';
       return s;
     }
@@ -5631,6 +5964,7 @@
         return;
       }
       if(e.key==='z' || e.key==='Z'){ e.preventDefault(); undo(); return; }
+      if(e.key==='p' || e.key==='P'){ e.preventDefault(); pauseToggle(); return; }
       if(e.key==='Enter' || e.key===' '){
         e.preventDefault();
         if(tool==='poke'){ poke(cursor.c+0.5, cursor.r+0.5, cursor.r, cursor.c); if(!running) frame(0); return; }
@@ -5710,6 +6044,10 @@
       soundBtn.textContent = soundOn ? 'Sound on' : 'Sound off';
       if(soundOn) sfx('toot');
     });
+    document.getElementById('bld-speed').addEventListener('click', function(){ setSpeed(speedIdx + 1); });
+    document.getElementById('bld-postcard').addEventListener('click', postcard);
+    document.getElementById('bld-share').addEventListener('click', shareLink);
+    speedButton();
     document.getElementById('bld-cmd').addEventListener('submit', function(e){
       e.preventDefault();
       var input = document.getElementById('bld-cmd-in');
@@ -5780,11 +6118,13 @@
         var startCols = w < PHONE_MAX_PX ? PHONE_COLS : 16;
         sizeInput.value = startCols;
         pickTool('track');
-        setSize(startCols, false);
+        if(sharedValley){ loadValley(sharedValley); say(BUILDER_EXTRAS.shareLoaded); }
+        else { setSize(startCols, false); if(sharedBad) say(BUILDER_EXTRAS.shareBad); }
       } else if(fitCanvas()){ paintLayers(); }
       start();
       if(!running) frame(0);
     };
+    if(sharedValley || sharedBad){ var tb = document.getElementById('tab-builder'); if(tb) tb.click(); }
   })();
 </script>
 </body>
