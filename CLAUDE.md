@@ -6,9 +6,9 @@ visitors; this file says how to work in it. Read both before changing anything.
 ## What this is
 
 A single-page interactive explainer: why the US runs ~500k driverless robotaxi rides a
-week while almost no train runs without a human in the cab. Five tabs (the paradox, the
+week while almost no train runs without a human in the cab. Six tabs (the paradox, the
 GoA automation scale, USA vs. Canada vs. Switzerland, a 16-country chart, a US metro
-spotlight), four railroad-livery color themes, every claim tagged Verified or Modeled.
+spotlight, and a track builder you play with), four railroad-livery color themes, every claim tagged Verified or Modeled.
 
 It is part of Post Millennium Renaissance (PMR). Follow the PMR build standard
 (`anthropic-skills:pmr-build-standard` where that skill is available): one file, data in
@@ -44,16 +44,16 @@ Line numbers are approximate and drift with every edit; search for the comment h
 | `<head>` | 1–33 | Meta and Open Graph tags, favicons, Google Fonts `<link>` |
 | `DESIGN SYSTEM` | 35–97 | `:root` color variables (including train-graphic paint), fonts rationale |
 | `LIVERY THEMES` | 98–160 | One `html[data-theme="…"]` block per theme |
-| Component CSS | 160–1280 | One `/* ---------- NAME ---------- */` block per component |
-| Header + tab bar | 1284–1361 | Eyebrow, theme buttons, hero `<h1>`, header locomotive, five tabs |
-| Panels 1–5 | 1362–2185 | One `<!-- PANEL n -->` per tab |
-| Method + footer | 2186–2275 | "Confidence & sources" accordion, footer |
-| `DATA` | 2277–2511 | Every dataset the scripts render, ending at `// END OF DATA` |
-| Logic | 2512–end | One `// ---------- NAME ----------` IIFE per feature |
+| Component CSS | 160–1360 | One `/* ---------- NAME ---------- */` block per component |
+| Header + tab bar | 1364–1445 | Eyebrow, theme buttons, hero `<h1>`, header locomotive, six tabs |
+| Panels 1–6 | 1446–2325 | One `<!-- PANEL n -->` per tab; the builder panel is `panel-builder` |
+| Method + footer | 2326–2415 | "Confidence & sources" accordion, footer |
+| `DATA` | 2416–2710 | Every dataset the scripts render, ending at `// END OF DATA` |
+| Logic | 2711–end | One `// ---------- NAME ----------` IIFE per feature |
 
 ## The data block
 
-Six structures sit above `// END OF DATA`. Each is the single source for what it
+Seven groups of structures sit above `// END OF DATA`. Each is the single source for what it
 draws, so adding a row is one entry:
 
 - `PIE_DATASETS` — the two donuts on "By the numbers". A `color` starting with `--` is
@@ -67,6 +67,11 @@ draws, so adding a row is one entry:
 - `LADDER_SPRITES` — the 8-bit train under each ladder row's name: `row` matches
   the row's `data-mode-row`, `kind` picks the drawing in `sprite()`, `crew` lights
   the cab. A new ladder row needs a new entry, and a new `kind` needs a drawing.
+- `BUILDER_*` — the track builder (tab 6). `BUILDER_TOOLS` is the toolbar (id, label,
+  shortcut key, 8×8 pixel icon, tip); `BUILDER_ICON_INK` colors the icons;
+  `BUILDER_TERRAIN` says what each ground type turns a track piece into and what it
+  refuses, with the message shown; `BUILDER_TRAIN_NAMES` names new trains;
+  `BUILDER_COPY` holds the verdict box wording.
 
 **Not data-driven (hand-typed markup):** the six US ladder rows on tab 1 (including
 each row's `data-tip` crew-dot text and bar widths), the timeline, the five-question
@@ -139,6 +144,11 @@ back to system faces offline), then check:
    sprites repaint.
 7. With the OS reduced-motion setting on, bars appear without animating, the ladder
    auto-demo doesn't run and the dispatch board holds still.
+8. Tab 6: press Sample line (verdict says a driver is needed), then drag the Bridge tool
+   over each road crossing (verdict flips to driverless, with confetti). Drag the size
+   slider both ways, add a train by clicking track, move and erase a piece, and lay
+   track with the keyboard (arrows, Enter, keys 1–7). Try it on a phone: dragging on the
+   board lays track and the page still scrolls outside it.
 
 ## Train graphics
 
@@ -151,6 +161,30 @@ back to system faces offline), then check:
   animated by the `DISPATCH BOARD` script. Its timing and geometry are named
   constants at the top of that script. It stays dark in every theme on purpose, runs
   only while on screen, and shows one still frame under reduced motion.
+
+## Track builder (tab 6)
+
+The `TRACK BUILDER` script at the end of the file. It draws a toy valley on a canvas
+and lets the reader lay track, then tells them whether their trains need a driver.
+
+- **The rule (Modeled):** a line with no level crossing (track meeting a road at grade)
+  runs at GoA 4, nobody aboard. One crossing puts a driver in the cab (GoA 1). The
+  caption under the board says this is simplified. Keep that caption if the rule changes.
+- **Pieces follow the ground:** track dragged over the river becomes a bridge, over the
+  peaks a tunnel. That lives in `BUILDER_TERRAIN`, not in the logic.
+- **Board size:** the slider sets the width (8 to 28 cells); rows are 0.6 × width. The
+  valley is generated from a seed of the width, so a size always grows the same valley.
+  Resizing keeps track that still fits.
+- **Fixed palette:** the board's colors (`INK` in the script) stay the same in every
+  theme on purpose, like the dispatch board; only the trains read theme variables.
+- **Motion:** day and night cycle, cars, cows, ducks, fireflies, a balloon and a
+  confetti burst when a line goes fully driverless. All tuning numbers are named
+  constants at the top of the script. Under reduced motion it draws one still daytime
+  frame after each change and skips the bubbles and confetti.
+- **Runs only when seen:** the loop stops when the tab is hidden, scrolled off screen or
+  the browser tab is in the background.
+- **Touch:** the canvas sets `touch-action: none` so a drag lays track instead of
+  scrolling. The page still scrolls from anywhere outside the board.
 
 ## Known gaps and traps
 

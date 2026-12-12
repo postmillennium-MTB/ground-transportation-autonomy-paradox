@@ -89,6 +89,13 @@ Six expandable system cards showing automation grade and percentage across major
 | Boston MBTA | PTC 100% (GoA1), subway GoA1 | PTC complete across all 12 commuter rail lines January 2025; no CBTC program |
 | PATCO Speedline ★ | 100% GoA2 | **First ATO line ever built in the USA, opened February 1969** — 57+ years of continuous ATO, predates BART by three years |
 
+### 06 · Build a line
+A toy valley you build a railroad in. Lay track by dragging, add bridges, tunnels and stations, move or erase pieces, and click the track to add a train. Track dragged over the river becomes a bridge and through the peaks a tunnel on its own. The size slider makes the grid smaller or larger (8 to 28 cells wide).
+
+The point is the verdict box beside the board. A line where track meets a road at grade (a level crossing) needs a driver, because cars and cows can wander onto the rails; a line with every road bridged over runs with nobody aboard. Bridge the last crossing and the trains get the day off, with confetti. The valley has cars that stop at the gates, cows that wander onto crossings, ducks, fireflies, a hot air balloon and a day-to-night cycle with lit windows and headlights.
+
+This rule is **Modeled**, not a law: real driverless lines also need fenced track, platform doors, signaling approval and labor agreements. The caption under the board says so.
+
 ---
 
 ## Theme Switcher
@@ -174,7 +181,7 @@ Single self-contained HTML file. No npm, no build step, no server-side code. All
 GitHub Pages serves this repo at `postmillennium-mtb.github.io/ground-transportation-autonomy-paradox/`. The public address, [postmillenniumrenaissance.com/autonomy-paradox/](https://www.postmillenniumrenaissance.com/autonomy-paradox/), is a thin iframe wrapper in the [`pmr-website`](https://github.com/postmillennium-MTB/pmr-website) repo, so a merge here goes live there with no second change.
 
 ### Interactive features
-- **5 tabs** with keyboard arrow navigation and ARIA roles
+- **6 tabs** with keyboard arrow navigation and ARIA roles
 - **Expandable rows** (accordion) on the ladder and metro spotlight cards
 - **Today/possible toggle** on the ladder — ghost bars animate to capability width
 - **Crew-dot tooltips** on hover and tap (3.2s auto-dismiss on mobile)
@@ -186,6 +193,7 @@ GitHub Pages serves this repo at `postmillennium-mtb.github.io/ground-transporta
 - **Live day counter** since BART opened, and a **Share this stat** button (share sheet, or copy to clipboard)
 - **Five-scenario quiz** with per-answer explanations and a running score
 - **One-time auto demo** of the ladder toggle when it first scrolls into view
+- **Track builder** (tab 6) — canvas toy valley; draw with mouse, touch or keyboard; grid size slider; day/night cycle; verdict on whether the line needs a driver
 - **Train graphics** — livery locomotive in the header, 8-bit sprites on the ladder, animated dispatch board in "Why it's stuck"
 - `prefers-reduced-motion` respected throughout — all animations skip or reduce when the OS setting is active
 
@@ -198,7 +206,7 @@ The three donut pies and the 16-country pie grid draw to `<canvas>` elements usi
 ### Data model
 All content data lives in one block at the top of the script, ending with an
 `// END OF DATA` marker — everything below that line is rendering logic, not
-content. Five arrays/objects live there:
+content. These arrays/objects live there:
 
 - **`PIE_DATASETS`** — the two donut charts on the "By the numbers" tab. A
   `color` value starting with `--` (e.g. `'--green'`) is a CSS custom
@@ -228,6 +236,10 @@ content. Five arrays/objects live there:
   (progress-bar rows), `paragraphs`, and `facts`. `renderMetroCards()` builds
   the whole accordion from this array. Adding a seventh system (LA Metro,
   MARTA, etc.) is one new array entry.
+- **`BUILDER_TOOLS`**, **`BUILDER_TERRAIN`**, **`BUILDER_TRAIN_NAMES`**,
+  **`BUILDER_COPY`** — the track builder on tab 6: its toolbar, what each kind
+  of ground does to a track piece, the names given to new trains, and the
+  verdict wording. Adding a tool or a train name is one entry.
 
 ---
 
@@ -272,6 +284,7 @@ content. Five arrays/objects live there:
 | v1.9 | Data cleanup pass: World Comparison table and Metro Spotlight cards converted from hand-typed markup to data-driven registries (`WORLD_COMPARISON`, `METRO_SYSTEMS`); donut chart data de-duplicated into `PIE_DATASETS` (was defined twice — once for first paint, once for theme-switch redraw — with real risk of the two drifting apart); removed a dead no-op branch in the country bar-chart animation; added missing `og:image`/`twitter:image` tags; synced this README's theme table and line count to the shipped file |
 | v1.10 | Sept 2026 fixes: Google Fonts moved from `@import` to `<link>` with preconnect; theme choice persists between visits; `--ink-faint` darkened on all themes to pass WCAG AA contrast; `og:url` matched to the canonical URL; tab bar no longer overflows on phones (scrolls sideways under 768px); track-crossing icon beside the footer site link; hero headline switched to Orbitron |
 | v1.12 | Train graphics: livery locomotive under the headline (repaints per theme from new `--loco-*` variables), 8-bit sprites on each ladder row from a `LADDER_SPRITES` registry, animated dispatch board (sealed loop vs open mainline) in "Why it's stuck" |
+| v1.13 | Tab 06 "Build a line": a track builder with drag-to-draw track, automatic bridges and tunnels, stations, move and erase, click-to-add trains, a grid size slider, cars, cows, ducks, fireflies, a balloon and a day/night cycle; a verdict box says whether the line needs a driver (level crossings) or runs driverless, with confetti when it flips; keyboard and touch support, reduced-motion still frame |
 | v1.11 | Docs: added `CLAUDE.md`; README brought up to date (file name, font loading, live link, kicker/counter/share, quiz, ladder auto-demo, tier badge color) |
 
 ---
