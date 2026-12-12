@@ -74,6 +74,10 @@ draws, so adding a row is one entry:
   `BUILDER_COPY` holds the verdict box wording; `BUILDER_SEASONS` is the Season button's
   list (ground paint, flowers, what falls, snow); `BUILDER_MISSIONS` is the badge list
   (a running count and a goal); `BUILDER_POKES` is what things say to the Say hi tool.
+  The adventure layer has its own five: `BUILDER_POINTS` (every way to score; the total
+  is their sum), `BUILDER_ITEMS` (the three treasures), `BUILDER_RIDDLES` (the troll's),
+  `BUILDER_WORDS` (verbs and nouns the typed-command box understands) and
+  `BUILDER_STORY` (everything the narrator says).
 
 **Not data-driven (hand-typed markup):** the six US ladder rows on tab 1 (including
 each row's `data-tip` crew-dot text and bar widths), the timeline, the five-question
@@ -150,7 +154,9 @@ back to system faces offline), then check:
    over each road crossing (verdict flips to driverless, with confetti). Drag the size
    slider both ways, add a train by clicking track, move and erase a piece, and lay
    track with the keyboard (arrows, Enter, keys 1–8, Z to undo). Cycle the seasons, tap
-   things with Say hi, turn on sound, and check a badge ticks over in Missions. Try it on a phone: dragging on the
+   things with Say hi, turn on sound, and check a badge ticks over in Missions. Type LOOK
+   and HELP in the narrator box, talk to the wizard, tap a twinkle, build a bridge over
+   the river and answer the troll, and put a station beside the castle. Try it on a phone: dragging on the
    board lays track and the page still scrolls outside it.
 
 ## Train graphics
@@ -186,6 +192,16 @@ and lets the reader lay track, then tells them whether their trains need a drive
 - **Missions, Say hi, seasons, sound, undo:** badges are checked in `readout()`. Sound is
   synthesized with the Web Audio API (no files) and is off until the reader turns it on.
   Undo keeps the last `UNDO_MAX` track-and-train snapshots and is cleared on resize.
+- **Adventure layer:** a narrator box under the board takes typed commands (LOOK, TALK,
+  TAKE, USE, INVENTORY, SCORE, ANSWER, HELP) and keeps a score out of 100. Fennimore the
+  wizard wanders the meadow and hints at three hidden treasures that twinkle now and then;
+  the whistle toots every train, the lantern flips day and night, the pebble raises a
+  rainbow. Grumbleknot the troll appears under the first track bridge over the river and
+  asks riddles. A station beside the castle opens the royal station. A dragon naps on
+  the mountain by day and flies at night. Finding all three treasures earns the spell
+  that turns every train gold. All characters are original: the old Sierra adventure
+  games are the inspiration for the style only, so keep names, art and scenes from any
+  real game out of it.
 - **Motion:** day and night cycle, cars, cows, ducks, fireflies, a balloon, falling
   petals, leaves or snow, and a confetti burst when a line goes fully driverless. All tuning numbers are named
   constants at the top of the script. Under reduced motion it draws one still daytime
