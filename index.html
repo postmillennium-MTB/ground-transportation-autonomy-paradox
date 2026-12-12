@@ -78,6 +78,13 @@
     --red-dk:#a8322c;
     --lamp-off:#2a2e35;
     --radius:4px;
+    /* train graphics paint (header locomotive + ladder sprites). The --loco-*
+       set is the active livery's paint scheme; each theme block below
+       overrides it. Defaults here are Amtrak Phase III (silver body,
+       red / white / blue band), matching the default theme. */
+    --loco-body:#c9ced6; --loco-roof:#9aa1ab; --loco-s1:#c62828;
+    --loco-s2:#f2f2f2; --loco-s3:#2d6cc8; --loco-frame:#2b2f36;
+    --sprite-body:#b9c0ca;
     --maxw:1080px;
     /* theme accent — UI chrome only (tabs, buttons, links, focus rings) */
     --accent:#34d17a;
@@ -108,6 +115,10 @@
     --line-solid:#2e3a32; --line:#2e3a3230;
     --accent:#f47b20; --accent-dk:#b5520a; --accent-glow:#f47b2055;
     --accent-wash:#f47b2018; --accent-wash-2:#f47b201c; --accent-ink:#131714;
+    /* BNSF heritage: orange body, black roof, yellow band */
+    --loco-body:#f47b20; --loco-roof:#1a1a1a; --loco-s1:#1a1a1a;
+    --loco-s2:#f7c62f; --loco-s3:#1a1a1a; --loco-frame:#1a1a1a;
+    --sprite-body:#9fa9a1;
   }
   html[data-theme="up"]{
     --steel:#eef0f3; --steel-2:#ffffff; --steel-3:#e4e7ec; --steel-glow:#f8f9fb;
@@ -116,6 +127,10 @@
     --ink:#1b2430; --ink-dim:#4a5568; --ink-faint:#5e6772; /* darkened from #7c8896 — 2.9:1 against --steel-deep, below AA */
     --accent:#8a6b00; --accent-dk:#5c4700; --accent-glow:#c8a30044;
     --accent-wash:#ffb61222; --accent-wash-2:#ffb61228; --accent-ink:#ffffff;
+    /* Union Pacific: armour yellow body, harbor-mist gray roof, red band */
+    --loco-body:#ffb612; --loco-roof:#a7aeb6; --loco-s1:#c8102e;
+    --loco-s2:#ffb612; --loco-s3:#ffb612; --loco-frame:#2b2f36;
+    --sprite-body:#8a929c;
   }
   html[data-theme="cn"]{
     --steel:#f7f5f4; --steel-2:#ffffff; --steel-3:#ece6e5; --steel-glow:#fdfbfa;
@@ -124,6 +139,10 @@
     --ink:#241416; --ink-dim:#5c4448; --ink-faint:#786467; /* darkened from #8a7376 — 3.6:1 against --steel-deep, below AA */
     --accent:#b30f26; --accent-dk:#7d0a1d; --accent-glow:#b30f263d;
     --accent-wash:#b30f2610; --accent-wash-2:#b30f2614; --accent-ink:#ffffff;
+    /* CN: red body, black roof, white band */
+    --loco-body:#d22630; --loco-roof:#1c1c1c; --loco-s1:#1c1c1c;
+    --loco-s2:#ffffff; --loco-s3:#1c1c1c; --loco-frame:#1c1c1c;
+    --sprite-body:#8d8486;
   }
 
   *{box-sizing:border-box;margin:0;padding:0}
@@ -209,6 +228,14 @@
     margin-bottom:8px;
   }
   .standfirst b{color:var(--ink);font-weight:600}
+
+  /* ---------- HEADER LOCOMOTIVE (livery side profile) ----------
+     Decorative. Every painted fill is a --loco-* variable, so switching
+     theme repaints it with no JS. Paint schemes are simplified color blocks
+     in each railroad's style, deliberately with no logos or lettering. */
+  .hero-loco{display:block;width:100%;max-width:640px;height:auto;margin:14px 0 18px}
+  .hero-loco *{transition:fill .5s}
+  @media (prefers-reduced-motion: reduce){.hero-loco *{transition:none}}
 
   /* ---------- THE TWO-PANEL VERDICT ---------- */
   .verdict{
@@ -452,6 +479,21 @@
   .tl .et{font-size:12.5px;color:var(--ink-dim);margin-top:5px;line-height:1.35}
   .tl .et b{color:var(--ink)}
 
+  /* ---------- DISPATCH BOARD (sealed loop vs open mainline) ----------
+     Stays dark in every theme on purpose: it reads as panel hardware, the
+     way a real CTC board would. Lamp colors are the fixed GoA signal colors. */
+  .board{
+    margin-top:16px;background:#101216;border:1px solid #2a2e35;
+    border-radius:var(--radius);padding:14px clamp(10px,2vw,18px) 12px;
+  }
+  .board svg{display:block;width:100%;height:auto}
+  .board-legend{
+    display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;
+    font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:#9aa0ab;
+  }
+  .board-legend i{display:inline-block;width:20px;height:6px;border-radius:1px;vertical-align:middle;margin-right:6px}
+  .board-cap{font-size:13px;color:#9aa0ab;margin-top:8px;line-height:1.45}
+
   /* ---------- METHOD / CONFIDENCE ---------- */
   .method{
     margin-top:40px;border:1px solid var(--line-solid);border-radius:var(--radius);
@@ -538,6 +580,8 @@
   }
   .row-head[aria-expanded="true"] .chev-r{transform:rotate(90deg);color:var(--accent)}
   .row-head[aria-expanded="true"]{background:#ffffff08}
+  /* 8-bit sprite under each ladder row's name, generated from LADDER_SPRITES */
+  .row-sprite{display:block;margin-top:7px;height:auto;image-rendering:pixelated}
 
   /* ghost (capability) bar sits behind the solid fill */
   .ghost{
@@ -1275,6 +1319,27 @@
     inversion, why it exists, and what it would take to close it.
   </p>
 
+  <!-- HEADER LOCOMOTIVE: painted from the active theme's --loco-* variables -->
+  <svg class="hero-loco" viewBox="0 0 720 170" aria-hidden="true" focusable="false">
+    <rect x="0" y="152" width="720" height="4" fill="var(--line-solid)"/>
+    <g id="hero-loco-ties"></g>
+    <rect x="70" y="40" width="500" height="20" fill="var(--loco-roof)"/>
+    <rect x="70" y="60" width="500" height="66" fill="var(--loco-body)"/>
+    <polygon points="570,22 640,22 670,52 670,126 570,126" fill="var(--loco-body)"/>
+    <polygon points="570,22 640,22 652,34 570,34" fill="var(--loco-roof)"/>
+    <polygon points="592,40 638,40 658,60 592,60" fill="#16181c"/>
+    <rect x="600" y="44" width="10" height="10" fill="#f4b740"/>
+    <rect x="598" y="54" width="14" height="6" fill="#f4b740"/>
+    <rect x="70" y="88" width="600" height="9" fill="var(--loco-s1)"/>
+    <rect x="70" y="97" width="600" height="6" fill="var(--loco-s2)"/>
+    <rect x="70" y="103" width="600" height="9" fill="var(--loco-s3)"/>
+    <g fill="var(--loco-roof)" opacity=".55"><rect x="110" y="66" width="60" height="14"/><rect x="200" y="66" width="60" height="14"/><rect x="290" y="66" width="60" height="14"/><rect x="380" y="66" width="60" height="14"/><rect x="470" y="66" width="60" height="14"/></g>
+    <rect x="60" y="126" width="620" height="10" fill="var(--loco-frame)"/>
+    <rect x="662" y="110" width="10" height="8" fill="#fff4c2"/>
+    <g fill="var(--loco-frame)"><rect x="100" y="136" width="130" height="8"/><rect x="480" y="136" width="130" height="8"/></g>
+    <g fill="#3a3e45" stroke="var(--loco-frame)" stroke-width="3"><circle cx="125" cy="146" r="12"/><circle cx="165" cy="146" r="12"/><circle cx="205" cy="146" r="12"/><circle cx="505" cy="146" r="12"/><circle cx="545" cy="146" r="12"/><circle cx="585" cy="146" r="12"/></g>
+  </svg>
+
   <!-- TAB BAR -->
   <div class="tabs" role="tablist" aria-label="Views">
     <button class="tab" role="tab" id="tab-paradox" aria-controls="panel-paradox" aria-selected="true">
@@ -1542,6 +1607,18 @@
           nothing can wander into. The national network is the opposite.
         </p>
       </div>
+    </div>
+
+    <!-- DISPATCH BOARD: drawn and animated by the DISPATCH BOARD script below -->
+    <div class="board">
+      <svg id="dispatch-board" viewBox="0 0 720 260" role="img"
+           aria-label="Track diagram. A sealed guideway loop with no crossings runs a driverless train. An open mainline shared with freight, with three road crossings, runs a train with a crew aboard."></svg>
+      <div class="board-legend" aria-hidden="true">
+        <span><i style="background:var(--green)"></i>Driverless train (GoA 4)</span>
+        <span><i style="background:var(--red)"></i>Crewed train (GoA 1)</span>
+        <span><i style="background:var(--amber)"></i>Road crossing</span>
+      </div>
+      <p class="board-cap">The same idea as a signal panel: nothing can reach the sealed loop, so it runs with nobody aboard. The open line crosses roads and shares track with freight, so a person stays in the cab.</p>
     </div>
 
     <!-- TIMELINE -->
@@ -2416,6 +2493,19 @@
       ]
     }
   ];
+
+  // 8-bit sprite drawn under each ladder row's name. `row` matches the row's
+  // data-mode-row attribute; `kind` picks the drawing in sprite(); `crew`
+  // lights the cab with a driver (true) or leaves it dark and empty (false,
+  // GoA 4). A new ladder row needs one entry here.
+  var LADDER_SPRITES = [
+    {row:'guideway', kind:'mover',   crew:false},
+    {row:'light',    kind:'lrv',     crew:true},
+    {row:'subway',   kind:'metro',   crew:true},
+    {row:'commuter', kind:'bilevel', crew:true},
+    {row:'amtrak',   kind:'loco',    crew:true},
+    {row:'freight',  kind:'freight', crew:true}
+  ];
   // ============================================================
   // END OF DATA
   // ============================================================
@@ -3145,6 +3235,137 @@
       }, {threshold:.4});
       io.observe(ladderEl);
     }
+  })();
+
+  // ---------- LADDER SPRITES (8-bit trains under each row name) ----------
+  // Drawn on a small pixel grid and scaled up with crisp edges. Fills are CSS
+  // variables (--sprite-body, --accent, --loco-*) so sprites follow the theme.
+  (function(){
+    var SPRITE_SCALE = 3.2;   // screen px per sprite pixel; 3.2 keeps a 40-px-wide sprite at 128px, inside the 172px label column
+    var GLASS = '#cfe0f5', DARK_CAB = '#101216', WHEEL = '#3a3e45', ROOF_GEAR = '#5a606b';
+    var BODY = 'var(--sprite-body)', STRIPE = 'var(--accent)';
+    function r(x,y,w,h,f){ return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+f+'"/>'; }
+    // Lit amber cab with a driver's head and shoulders, or a dark empty cab.
+    function cab(x,y,crew){
+      return crew ? r(x,y,4,3,'#f4b740') + r(x+1,y+1,2,1,'#5a3a00') + r(x+1,y+2,2,1,'#5a3a00') : r(x,y,4,3,DARK_CAB);
+    }
+    function wheels(xs,y){ return xs.map(function(x){ return r(x,y,3,2,WHEEL); }).join(''); }
+    function windows(from,to,step,y,w,h){ var s=''; for(var x=from;x<to;x+=step) s+=r(x,y,w,h,GLASS); return s; }
+    function sprite(kind, crew){
+      var W = 40, H = 14, s = '';
+      if(kind === 'mover'){            // short rubber-tired people mover
+        W = 26;
+        s = r(2,3,20,1,BODY)+r(1,4,22,7,BODY)+r(23,5,1,6,BODY)+r(24,6,1,5,BODY)
+          + windows(3,18,4,5,2,3) + r(1,9,24,1,STRIPE) + cab(19,5,crew) + wheels([3,18],11);
+      } else if(kind === 'lrv'){       // articulated light rail car with pantograph
+        s = r(1,4,17,7,BODY)+r(19,4,17,7,BODY)+r(18,5,1,5,ROOF_GEAR)+r(36,5,1,6,BODY)+r(37,6,1,5,BODY)
+          + r(22,1,6,1,ROOF_GEAR)+r(24,2,1,2,ROOF_GEAR)+r(26,2,1,2,ROOF_GEAR)
+          + windows(3,16,4,5,2,3) + windows(21,30,4,5,2,3)
+          + r(1,9,37,1,STRIPE) + cab(32,5,crew) + wheels([3,15,21,32],11);
+      } else if(kind === 'metro'){     // subway car
+        s = r(1,3,35,8,BODY)+r(36,3,1,8,BODY)+r(37,4,1,7,BODY)
+          + windows(3,30,5,5,3,3) + r(1,9,37,1,STRIPE) + cab(32,5,crew) + wheels([3,8,27,32],11);
+      } else if(kind === 'bilevel'){   // double-deck commuter car
+        H = 15;
+        s = r(1,2,35,10,BODY)+r(36,3,1,9,BODY)+r(37,5,1,7,BODY)
+          + windows(3,30,4,3,2,2) + windows(3,30,4,7,2,2)
+          + r(1,10,37,1,STRIPE) + cab(32,5,crew) + wheels([3,8,27,32],12);
+      } else if(kind === 'loco'){      // intercity locomotive in the active livery's band colors
+        s = r(1,3,27,1,ROOF_GEAR)+r(1,4,27,7,BODY)+r(28,2,6,9,BODY)+r(34,4,2,7,BODY)+r(36,6,2,5,BODY)
+          + r(1,8,37,1,'var(--loco-s1)')+r(1,9,37,1,'var(--loco-s2)')+r(1,10,37,1,'var(--loco-s3)')
+          + cab(29,4,crew) + wheels([3,7,27,31],11);
+      } else {                         // freight hood unit painted in the active livery
+        s = r(1,5,24,6,'var(--loco-body)')+r(25,2,8,9,'var(--loco-body)')+r(33,5,4,6,'var(--loco-body)')
+          + r(1,9,36,1,'var(--loco-frame)') + cab(27,4,crew) + wheels([2,6,10,25,29,33],11);
+      }
+      return '<svg class="row-sprite" viewBox="0 0 '+W+' '+H+'" width="'+Math.round(W*SPRITE_SCALE)+'" '
+        + 'shape-rendering="crispEdges" aria-hidden="true" focusable="false">'+s+'</svg>';
+    }
+    LADDER_SPRITES.forEach(function(sp){
+      var label = document.querySelector('[data-mode-row="'+sp.row+'"] .label');
+      if(label) label.insertAdjacentHTML('beforeend', sprite(sp.kind, sp.crew));
+    });
+  })();
+
+  // ---------- HEADER LOCOMOTIVE: track ties ----------
+  (function(){
+    var g = document.getElementById('hero-loco-ties');
+    if(!g) return;
+    var TIE_COUNT = 30, TIE_PITCH = 24;   // 30 ties, 24 viewBox units apart, span the 720-wide drawing
+    var s = '';
+    for(var i=0;i<TIE_COUNT;i++) s += '<rect x="'+(6+i*TIE_PITCH)+'" y="156" width="12" height="4" fill="var(--line-solid)"/>';
+    g.innerHTML = s;
+  })();
+
+  // ---------- DISPATCH BOARD: sealed loop vs open mainline ----------
+  // Trains are lit track blocks that step along the line, like occupancy
+  // lamps on a CTC panel. The loop train moves every step; the mainline
+  // train every MAIN_EVERY steps, so the crewed train reads as slower.
+  // Animation runs only while the board is on screen, and not at all under
+  // prefers-reduced-motion (the board then shows one still frame).
+  (function(){
+    var svg = document.getElementById('dispatch-board');
+    if(!svg) return;
+    var BOARD_STEP_MS = 450;   // time between block steps; lower = faster trains
+    var MAIN_EVERY = 2;        // mainline train advances once per this many steps
+    var LOOP_TRAIN_LEN = 3, MAIN_TRAIN_LEN = 2;   // blocks lit per train
+    var LOOP_CORNERS = [[60,40],[300,40],[300,110],[60,110]];
+    var LOOP_BLOCKS_LONG = 6, LOOP_BLOCKS_SHORT = 2;  // blocks per long / short side of the loop
+    var MAIN_BLOCKS = 14, MAIN_X0 = 30, MAIN_BLOCK_LEN = 47, MAIN_Y = 200;
+    var CROSSINGS_X = [150, 340, 530];
+    var PANEL = '#101216', DEAD_TRACK = '#4a4f58', LABEL = '#9aa0ab';
+
+    var cs = getComputedStyle(document.documentElement);
+    var GREEN = cs.getPropertyValue('--green').trim() || '#34d17a';
+    var RED = cs.getPropertyValue('--red').trim() || '#e8554e';
+    var AMBER = cs.getPropertyValue('--amber').trim() || '#f4b740';
+    var LAMP_OFF = '#2a2e35';
+
+    var loop = [], main = [];
+    for(var i=0;i<4;i++){
+      var a = LOOP_CORNERS[i], b = LOOP_CORNERS[(i+1)%4], n = (i%2===0) ? LOOP_BLOCKS_LONG : LOOP_BLOCKS_SHORT;
+      for(var k=0;k<n;k++) loop.push([a[0]+(b[0]-a[0])*k/n, a[1]+(b[1]-a[1])*k/n, a[0]+(b[0]-a[0])*(k+1)/n, a[1]+(b[1]-a[1])*(k+1)/n]);
+    }
+    for(var m=0;m<MAIN_BLOCKS;m++){ var x1 = MAIN_X0 + m*MAIN_BLOCK_LEN; main.push([x1,MAIN_Y,x1+MAIN_BLOCK_LEN,MAIN_Y]); }
+
+    function seg(b,c){ return '<line x1="'+b[0]+'" y1="'+b[1]+'" x2="'+b[2]+'" y2="'+b[3]+'" stroke="'+c+'" stroke-width="7"/>'; }
+    function joint(b){ return '<line x1="'+b[2]+'" y1="'+(b[3]-6)+'" x2="'+b[2]+'" y2="'+(b[3]+6)+'" stroke="'+PANEL+'" stroke-width="3"/>'; }
+    function label(x,y,t){ return '<text x="'+x+'" y="'+y+'" fill="'+LABEL+'" font-family="IBM Plex Mono, monospace" font-size="13" letter-spacing="1">'+t+'</text>'; }
+
+    var base = label(60,24,'SEALED GUIDEWAY · NO CROSSINGS') + label(320,80,'GoA 4')
+      + label(30,170,'OPEN MAINLINE · SHARED WITH FREIGHT') + label(640,170,'GoA 1')
+      + CROSSINGS_X.map(function(x){
+          return '<line x1="'+x+'" y1="182" x2="'+x+'" y2="218" stroke="'+AMBER+'" stroke-width="3" stroke-dasharray="4 4"/>'
+            + '<circle cx="'+x+'" cy="232" r="5" fill="'+AMBER+'"/>';
+        }).join('')
+      + seg([400,200,440,232],DEAD_TRACK) + seg([440,232,640,232],DEAD_TRACK)
+      + loop.map(function(b){ return seg(b,DEAD_TRACK); }).join('')
+      + main.map(function(b){ return seg(b,DEAD_TRACK); }).join('');
+
+    var tLoop = 0, tMain = 0;
+    function draw(){
+      var s = base, j;
+      for(j=0;j<LOOP_TRAIN_LEN;j++) s += seg(loop[(tLoop+j)%loop.length], GREEN);
+      for(j=0;j<MAIN_TRAIN_LEN;j++) s += seg(main[(tMain+j)%main.length], RED);
+      s += loop.map(joint).join('') + main.map(joint).join('');
+      var mainOnBoard = main[tMain%main.length][0] < main[main.length-1][0];
+      s += '<circle cx="690" cy="40" r="7" fill="'+GREEN+'"/><circle cx="690" cy="62" r="7" fill="'+(mainOnBoard?RED:LAMP_OFF)+'"/>'
+        + label(618,45,'LOOP') + label(618,67,'MAIN');
+      svg.innerHTML = s;
+    }
+    draw();
+    if(reduce) return;
+
+    var timer = null;
+    function step(){ tLoop = (tLoop+1)%loop.length; if(tLoop % MAIN_EVERY === 0) tMain = (tMain+1)%main.length; draw(); }
+    function start(){ if(!timer) timer = setInterval(step, BOARD_STEP_MS); }
+    function stop(){ clearInterval(timer); timer = null; }
+    if('IntersectionObserver' in window){
+      var boardIO = new IntersectionObserver(function(entries){
+        entries.forEach(function(e){ if(e.isIntersecting) start(); else stop(); });
+      });
+      boardIO.observe(svg);
+    } else { start(); }
   })();
 </script>
 </body>
