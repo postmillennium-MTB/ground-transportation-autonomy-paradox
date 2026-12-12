@@ -96,6 +96,8 @@ The point is the verdict box beside the board. A line where track meets a road a
 
 Trains pull one to three coaches, with riders in the windows after a station stop. A **Missions** list hands out badges (lift a level crossing, give a driver the day off, toot three cows off a crossing, build a line 50 pieces long). The **Say hi** tool makes things talk when tapped: trains toot their name, cows moo and hop, houses wave, the mountains echo. A **Season** button cycles spring petals, summer, autumn leaves and winter snow. **Undo** takes back the last change, and **Sound** (off by default) adds little synthesized toots and moos.
 
+There's a small adventure game in the valley too, in the spirit of the old point-and-click classics, with all-original characters. A **narrator box** under the board takes typed commands (LOOK, TALK TO WIZARD, USE WHISTLE, INVENTORY, HELP) and keeps a **score out of 100**. Fennimore the wizard has lost three **treasures** that twinkle somewhere in the valley: a golden whistle that makes every train toot, a star lantern that flips day and night, and a rainbow pebble. Grumbleknot the **troll** lives under your first bridge over the river and asks riddles. Put a station beside the **castle** to open the royal station. A friendly **dragon** naps on the mountain by day and flies at night. Return all three treasures and the wizard turns every train gold.
+
 This rule is **Modeled**, not a law: real driverless lines also need fenced track, platform doors, signaling approval and labor agreements. The caption under the board says so.
 
 ---
@@ -195,7 +197,7 @@ GitHub Pages serves this repo at `postmillennium-mtb.github.io/ground-transporta
 - **Live day counter** since BART opened, and a **Share this stat** button (share sheet, or copy to clipboard)
 - **Five-scenario quiz** with per-answer explanations and a running score
 - **One-time auto demo** of the ladder toggle when it first scrolls into view
-- **Track builder** (tab 6) — canvas toy valley; draw with mouse, touch or keyboard; grid size slider; coaches, missions, seasons, Say hi, undo, optional sound; day/night cycle; verdict on whether the line needs a driver
+- **Track builder** (tab 6) — canvas toy valley; draw with mouse, touch or keyboard; grid size slider; coaches, missions, seasons, Say hi, undo, optional sound; a typed-command adventure with a score, treasures, a wizard, a troll, a castle and a dragon; day/night cycle; verdict on whether the line needs a driver
 - **Train graphics** — livery locomotive in the header, 8-bit sprites on the ladder, animated dispatch board in "Why it's stuck"
 - `prefers-reduced-motion` respected throughout — all animations skip or reduce when the OS setting is active
 
@@ -240,10 +242,13 @@ content. These arrays/objects live there:
   MARTA, etc.) is one new array entry.
 - **`BUILDER_TOOLS`**, **`BUILDER_TERRAIN`**, **`BUILDER_TRAIN_NAMES`**,
   **`BUILDER_COPY`**, **`BUILDER_SEASONS`**, **`BUILDER_MISSIONS`**,
-  **`BUILDER_POKES`** — the track builder on tab 6: its toolbar, what each kind
-  of ground does to a track piece, the names given to new trains, the
-  verdict wording, the seasons, the badges and what things say when tapped.
-  Adding a tool, a season, a mission or a train name is one entry.
+  **`BUILDER_POKES`**, **`BUILDER_POINTS`**, **`BUILDER_ITEMS`**,
+  **`BUILDER_RIDDLES`**, **`BUILDER_WORDS`**, **`BUILDER_STORY`** — the track
+  builder on tab 6: its toolbar, what each kind of ground does to a track
+  piece, the names given to new trains, the verdict wording, the seasons, the
+  badges, what things say when tapped, and the adventure (scoring, treasures,
+  riddles, the words the narrator understands and everything it says).
+  Adding a tool, a season, a mission, a riddle or a train name is one entry.
 
 ---
 
@@ -289,6 +294,7 @@ content. These arrays/objects live there:
 | v1.10 | Sept 2026 fixes: Google Fonts moved from `@import` to `<link>` with preconnect; theme choice persists between visits; `--ink-faint` darkened on all themes to pass WCAG AA contrast; `og:url` matched to the canonical URL; tab bar no longer overflows on phones (scrolls sideways under 768px); track-crossing icon beside the footer site link; hero headline switched to Orbitron |
 | v1.12 | Train graphics: livery locomotive under the headline (repaints per theme from new `--loco-*` variables), 8-bit sprites on each ladder row from a `LADDER_SPRITES` registry, animated dispatch board (sealed loop vs open mainline) in "Why it's stuck" |
 | v1.13 | Tab 06 "Build a line": a track builder with drag-to-draw track, automatic bridges and tunnels, stations, move and erase, click-to-add trains, a grid size slider, cars, cows, ducks, fireflies, a balloon and a day/night cycle; a verdict box says whether the line needs a driver (level crossings) or runs driverless, with confetti when it flips; keyboard and touch support, reduced-motion still frame |
+| v1.15 | Track builder adventure: a narrator box with typed commands and a score out of 100, three hidden treasures (golden whistle, star lantern, rainbow pebble), Fennimore the wizard, a riddling troll under the first river bridge, a castle with a royal station, a dragon that flies at night, and gold trains as the reward |
 | v1.14 | Track builder extras: trains pull 1–3 coaches with riders in the windows, a Missions badge list, a Say hi tool (tap trains, cows, ducks, houses, the balloon, mountains), a Season button (spring petals, autumn leaves, winter snow), Undo (button and Z key), optional synthesized sound |
 | v1.11 | Docs: added `CLAUDE.md`; README brought up to date (file name, font loading, live link, kicker/counter/share, quiz, ladder auto-demo, tier badge color) |
 | v1.15 | Dec 2026 fix: "Share this stat" now shares `/autonomy-paradox/` (it shared `/autonomy-paradox.html`, which the site does not have, so shared stats landed on the 404 page); canonical, `og:url`, share image and footer site link now use `www.postmillenniumrenaissance.com`, matching the site |

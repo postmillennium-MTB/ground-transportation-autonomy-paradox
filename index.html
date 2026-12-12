@@ -1303,6 +1303,22 @@
   .bld-m .pg{margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink-faint);white-space:nowrap}
   .bld-m.done{border-style:solid;border-color:var(--green);color:var(--ink)}
   .bld-m.done .ic{background:var(--green);border-color:var(--green);color:#0b1a10;font-weight:700}
+  /* Narrator: an old adventure-game text box with a command line under it. */
+  .bld-quest{
+    margin-top:10px;background:var(--steel-2);border:1px solid var(--line-solid);
+    border-radius:var(--radius);padding:12px 14px;
+  }
+  .bld-narr{margin:0 0 10px;min-height:4.5em;font-size:14px;line-height:1.55;color:var(--ink);
+    border:3px double var(--line-solid);border-radius:4px;padding:8px 11px;background:var(--steel)}
+  .bld-narr .you{display:block;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--ink-faint);margin-bottom:3px}
+  .bld-inv{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px;min-height:28px}
+  .bld-inv-empty{font-size:12px;color:var(--ink-faint);font-style:italic}
+  .bld-item{display:inline-flex;align-items:center;gap:6px}
+  .bld-item svg{width:16px;height:16px}
+  .bld-cmd{display:flex;gap:8px;align-items:center;font-family:'IBM Plex Mono',monospace;color:var(--ink-dim)}
+  .bld-cmd input{flex:1;min-width:0;font:inherit;font-size:16px;color:var(--ink);background:transparent;
+    border:0;border-bottom:1px solid var(--line-solid);padding:6px 2px;border-radius:0}
+  .bld-cmd input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   .bld-m.done .pg{color:var(--green)}
   .bld-cap{font-size:13px;color:var(--ink-dim);margin-top:14px;max-width:72ch}
   .bld-cap .tier{font-size:10px;padding:2px 7px;border-radius:3px;letter-spacing:.1em;font-weight:600;text-transform:uppercase;margin-right:6px;font-family:'IBM Plex Mono',monospace}
@@ -2328,6 +2344,17 @@
       <p class="sr-only" id="bld-keys">Arrow keys move the cursor. Enter or Space uses the current tool and joins the piece to the one before it. Escape lifts the pen. Number keys 1 to 8 pick a tool. Z undoes the last change.</p>
       <p class="bld-hint" id="bld-hint"></p>
       <p class="sr-only" id="bld-live" aria-live="polite"></p>
+      <div class="bld-quest" id="bld-quest" role="region" aria-label="Narrator">
+        <div class="bld-mh"><span>Narrator</span><b id="bld-score">Score: 0</b></div>
+        <p class="bld-narr" id="bld-narr" aria-live="polite"></p>
+        <div class="bld-inv" id="bld-inv" aria-label="Inventory"></div>
+        <form class="bld-cmd" id="bld-cmd" autocomplete="off">
+          <label for="bld-cmd-in" class="sr-only">Type a command for the narrator</label>
+          <span aria-hidden="true">&gt;</span>
+          <input id="bld-cmd-in" type="text" maxlength="60" enterkeyhint="go" spellcheck="false" autocapitalize="off" placeholder="Type a command, like LOOK or HELP">
+          <button class="bld-btn" type="submit">Go</button>
+        </form>
+      </div>
 
       <div class="bld-out">
         <div class="bld-verdict" id="bld-verdict" aria-live="polite">
@@ -2706,11 +2733,12 @@
      tip:'<b>Add train:</b> tap your track to add a train. Tap a train to send it home.'},
     {id:'poke', label:'Say hi', key:'8',
      icon:['..kk....','..ksk...','..kskkk.','kkksssk.','ksssssk.','.kssssk.','..ksssk.','..kkkkk.'],
-     tip:'<b>Say hi:</b> tap a train, a cow, a duck, a house, the balloon or anywhere in the valley and see what happens.'}
+     tip:'<b>Say hi:</b> tap a train, a cow, the wizard, the castle, a twinkle in the grass or anywhere in the valley and see what happens.'}
   ];
   // Paint for the tool icons above (fixed, so they read on light and dark themes).
   var BUILDER_ICON_INK = {r:'#7a8494',t:'#8a5a3b',d:'#b07a4a',w:'#4aa3df',g:'#5fae57',s:'#f2f2f2',
-    k:'#2a2e35',a:'#c94f3d',p:'#f4b740',m:'#5b8dd9',e:'#f28fb0',x:'#cfe0f5',b:'#c94f3d',c:'#f4b740'};
+    k:'#2a2e35',a:'#c94f3d',p:'#f4b740',m:'#5b8dd9',e:'#f28fb0',x:'#cfe0f5',b:'#c94f3d',c:'#f4b740',
+    y:'#f7d046',o:'#f08a24',n:'#34d17a',v:'#9b6dd6'};
 
   // TERRAIN REGISTRY: what each kind of ground allows. `plain` is what the
   // Track tool builds there (water gets a bridge, a mountain gets a tunnel);
@@ -2774,6 +2802,193 @@
     road:      ['Beep beep!'],
     track:     ['Clickety-clack.'],
     grass:     ['*pop*']
+  };
+
+  // ── ADVENTURE ──────────────────────────────────────────────────────────────
+  // A little quest in the style of the old point-and-click adventure games.
+  // Every character here is original. The narrator box under the board takes
+  // typed commands (LOOK, TALK TO WIZARD, USE WHISTLE…); the Say hi tool does
+  // the same by tapping.
+
+  // POINTS: every way to score, each counted once. The score shown is out of
+  // the sum of this list, so adding a row raises the total by itself.
+  var BUILDER_POINTS = [
+    {id:'wizard',      pts:5,  label:'Met Fennimore the wizard'},
+    {id:'whistle',     pts:10, label:'Found the golden whistle'},
+    {id:'lantern',     pts:10, label:'Found the star lantern'},
+    {id:'pebble',      pts:10, label:'Found the rainbow pebble'},
+    {id:'use-whistle', pts:5,  label:'Blew the golden whistle'},
+    {id:'use-lantern', pts:5,  label:'Raised the star lantern'},
+    {id:'use-pebble',  pts:5,  label:'Tossed the rainbow pebble'},
+    {id:'riddle-0',    pts:10, label:'Answered the troll’s first riddle'},
+    {id:'riddle-1',    pts:10, label:'Answered the troll’s second riddle'},
+    {id:'riddle-2',    pts:10, label:'Answered the troll’s third riddle'},
+    {id:'royal',       pts:5,  label:'Opened the royal station'},
+    {id:'dragon',      pts:5,  label:'Woke the dragon'},
+    {id:'spell',       pts:10, label:'Earned the wizard’s spell'}
+  ];
+
+  // ITEMS: the wizard's lost treasures. Each hides on one cell (`near` says
+  // where: beside the river, on the mountain, or out in the meadow) and
+  // twinkles now and then. Tap the twinkle to pick it up. `icon` is 8 rows of
+  // 8 pixels, letters from BUILDER_ICON_INK.
+  var BUILDER_ITEMS = [
+    {id:'whistle', name:'golden whistle', near:'river',
+     icon:['........','........','yyyyy...','yyyyyyyy','yyyyyyyy','.yyy....','........','........'],
+     found:'It’s warm from the sun and smells faintly of peppermint.',
+     use:'You blow the golden whistle. Every train toots back, and any cow on a crossing trots off in a huff.'},
+    {id:'lantern', name:'star lantern', near:'hill',
+     icon:['...kk...','..k..k..','.kkkkkk.','.kpyypk.','.kyyyyk.','.kpyypk.','.kkkkkk.','........'],
+     found:'Tiny stars swirl around inside it.',
+     use:'You raise the star lantern. Night falls at once, and the fireflies come out to see what’s going on.',
+     useDay:'You lower the star lantern, and the sun pops straight back up.'},
+    {id:'pebble', name:'rainbow pebble', near:'meadow',
+     icon:['........','..aaaa..','.oooooo.','.yyyyyy.','.nnnnnn.','..mmmm..','...vv...','........'],
+     found:'It shimmers in seven colors, eight if you squint.',
+     use:'You toss the rainbow pebble up and catch it. A rainbow arcs over the valley.'}
+  ];
+
+  // RIDDLES: what the troll under the first river bridge asks, in order. Any
+  // word in `a` counts as the right answer.
+  var BUILDER_RIDDLES = [
+    {q:'“I have a thousand ties, but I never wear one. What am I?”',
+     a:['track','tracks','rail','rails','railroad','railway','railroads'],
+     win:'“Grr… a railroad track. Correct!” The troll grins from ear to green ear.'},
+    {q:'“I run all day but never walk. I have a bed but never sleep. What am I?”',
+     a:['river','rivers','stream','creek'],
+     win:'“A river! Right under my nose, too.” The troll splashes happily.'},
+    {q:'“I answer when you call, though I have no mouth, and I live up in the mountains. What am I?”',
+     a:['echo','echoes'],
+     win:'“Echo… echo… echo! Correct!” The troll laughs so hard he nearly falls in.'}
+  ];
+
+  // WORDS the narrator understands. Little words in `skip` are ignored, so
+  // "look at the cow" reads as "look cow". The first word of each list is
+  // the one the code uses.
+  var BUILDER_WORDS = {
+    skip: ['the','a','an','at','to','with','on','in','my','your','please','around','into','up','of','for'],
+    verbs: {
+      look:['look','l','examine','x','inspect','see','read','search','watch'],
+      talk:['talk','speak','ask','chat','hi','hello','hey','greet','say','tap','poke','tickle','pet','wake'],
+      take:['take','get','grab','pick','steal','pocket'],
+      use:['use','blow','light','raise','lower','toss','throw','ring','play','shine','wave'],
+      give:['give','return','offer','hand'],
+      answer:['answer','guess','reply'],
+      inventory:['inventory','inv','i','items','pockets','bag'],
+      score:['score','points'],
+      help:['help','h','?','commands','hint'],
+      jump:['jump','hop'], sleep:['sleep','nap','rest'], eat:['eat','lick','drink'],
+      swim:['swim','dive'], dance:['dance','sing'], climb:['climb'], xyzzy:['xyzzy','plugh','abracadabra']
+    },
+    nouns: {
+      cow:['cow','cows','cattle','moo'], duck:['duck','ducks'],
+      train:['train','trains','engine','loco','locomotive','coach','coaches'],
+      house:['house','houses','home','homes','cottage'], river:['river','water','stream'],
+      road:['road','roads','car','cars'], track:['track','tracks','rails','railroad','railway','line'],
+      balloon:['balloon'], hill:['mountain','mountains','hill','hills','peak','peaks'],
+      castle:['castle','queen','guard','guards','tower','towers','drawbridge','moat','wren'],
+      wizard:['wizard','fennimore','man','old','beard'], troll:['troll','grumbleknot','bridge','bridges'],
+      dragon:['dragon','dragons'], sky:['sky','stars','clouds','cloud','sun','moon','rainbow'],
+      me:['me','self','myself','yourself'], valley:['valley','room','everything','all'],
+      whistle:['whistle'], lantern:['lantern','lamp'], pebble:['pebble','stone']
+    }
+  };
+
+  // STORY: everything the narrator says. {braces} are filled in by the code.
+  var BUILDER_STORY = {
+    intro:'Welcome to the valley, traveler. A befuddled old wizard has lost three treasures somewhere out there. Type a command below (try LOOK or HELP), or tap things with Say hi.',
+    help:'Try LOOK, LOOK AT COW, TALK TO WIZARD, TAKE, USE WHISTLE, INVENTORY, SCORE or ANSWER and a word. Or tap anything with the Say hi tool.',
+    unknown:'I don’t understand “{w}”. Try LOOK, TALK, TAKE, USE, INVENTORY or HELP.',
+    points:'(+{n} points)',
+    score:'Your score is {s} of {t}.',
+    pockets:'You are carrying nothing but good intentions.',
+    carrying:'You are carrying: {list}.',
+    found:'You found the {item}!',
+    noItem:'You don’t have the {item}. Yet.',
+    notFound:'You’ll have to find the {item} first. Watch for a twinkle, and the wizard may know where.',
+    already:'You already have the {item}. It’s in your pocket, being shiny.',
+    useWhat:'Use what? You can use anything in your inventory.',
+    cantUse:'You can’t use the {w}. Not in this valley, anyway.',
+    talkWhom:'Talk to whom? The wizard, the troll and the castle guard are all chatty.',
+    takeWhat:'Take what?',
+    nothere:'You don’t see any {w} here.',
+    noTrains:'No trains yet. Pick Add train and tap your track.',
+    look:{
+      base:'A toy-box valley spreads out before you: a river, two roads, {cows} cows and {trains}. Snowy peaks rise to the north-east.',
+      castle:'A tiny castle stands at the edge of the meadow.',
+      troll:'Something is muttering under a bridge.',
+      dragon:'A small dragon dozes on the mountain.',
+      dragonFly:'A small dragon is looping through the night sky.',
+      wizard:'An old wizard in a purple hat wanders the meadow.',
+      glint:'Here and there, something twinkles in the grass.'
+    },
+    looks:{
+      cow:'A black-and-white cow. It looks back at you with deep cow wisdom.',
+      duck:'A yellow duck, paddling about as if it owns the river. It might.',
+      train:'A toy train. If it has a driver, the line crosses a road at grade somewhere.',
+      house:'A cozy cottage with a red roof. Somebody is baking something.',
+      river:'Clear, cold mountain water. The ducks recommend it.',
+      road:'A road. Cars go along it, sometimes rather fast.',
+      track:'Good honest track. Clickety-clack.',
+      balloon:'A striped hot air balloon. The passenger waves.',
+      hill:'Snowy peaks. Shout at them and they shout back.',
+      castle:'A castle no bigger than a teapot, with a moat, a drawbridge and two pennants. The queen would love a train station by the gate.',
+      wizard:'Fennimore the Befuddled: purple robe, starry hat, beard you could lose a sandwich in.',
+      troll:'A small green troll peeks out from under the bridge. He looks like he knows a riddle or three.',
+      dragon:'A dragon about the size of a large dog, green, with a sweet tooth for sunsets.',
+      sky:'Clouds, a balloon, and at night a great many fireflies.',
+      me:'You look as dashing as ever, if a little pixelated.',
+      valley:''
+    },
+    takes:{
+      cow:'The cow declines to be taken.', duck:'The duck is not going anywhere with you.',
+      train:'It won’t fit in your pocket. You checked.', house:'Somebody lives there.',
+      castle:'You can’t take a castle. Not even a small one.', river:'It slips through your fingers.',
+      wizard:'The wizard is not a souvenir.', troll:'The troll bites. Gently, but still.',
+      dragon:'The dragon is flattered, but no.', balloon:'It’s a bit high up.', hill:'Your back says no.',
+      other:'You can’t take that.'
+    },
+    silly:{
+      jump:'You jump. Nothing happens. You feel slightly silly.',
+      sleep:'Not now. There are trains to run.',
+      eat:'You’re not that hungry, and the cows would be offended.',
+      swim:'The river is chilly. The ducks advise against it.',
+      dance:'You do a little dance. A cow joins in, sort of.',
+      climb:'You look up at the peaks and decide they look fine from here.',
+      xyzzy:'A hollow voice says, “Wrong game.”'
+    },
+    wizard:{
+      bubble:'Ah, a traveler!',
+      intro:'“Ah, a traveler! I am Fennimore the Befuddled. I’ve lost my golden whistle, my star lantern and my rainbow pebble somewhere in this valley. Watch for a twinkle, and tap it!”',
+      hint:'“I sense my {item} {where}. Watch for a twinkle!”',
+      lost:'“Hmm, my {item} seems to have wandered off the map entirely.”',
+      spell:'“My treasures, all three! Keep them, they suit you. And now, a little thank-you…” He waves his staff, and every train in the valley turns gold!',
+      after:['“Lovely day for a spell.”','“Have you met the troll under the bridge? Bring a sharp mind.”','“The dragon is friendly. Mostly.”','“I once turned a cow into a teapot. Took a week to undo.”','“Gold suits a train, don’t you think?”']
+    },
+    dirs:{here:'very close by', list:['to the east','to the south-east','to the south','to the south-west','to the west','to the north-west','to the north','to the north-east']},
+    troll:{
+      bubble:'A riddle!',
+      none:'There’s no troll about. Trolls like a bridge over the river. Try building one.',
+      ask:'A troll named Grumbleknot pokes his head out from under the bridge. “A riddle for you!” {q} (Type ANSWER and your guess.)',
+      wrong:'The troll giggles. “Nope! Have another go.”',
+      more:'Talk to him again for another riddle.',
+      last:'“That’s all my riddles. You’re a clever one.”',
+      done:'“No more riddles. Want to hear about my bridge instead? It’s a very nice bridge.”',
+      noQuestion:'Nobody has asked you a riddle. Yet.'
+    },
+    castle:{
+      none:'There’s no castle in a valley this small. Try a bigger board.',
+      noBuild:'That’s the queen’s castle! Build beside it.',
+      talk:'A guard calls down from the wall: “Her Majesty would dearly love a train station by the castle gate.”',
+      royal:'Trumpets! The drawbridge drops, and Queen Wren waves from the tower. The royal station is open!',
+      after:'The queen waves. The guards wave. A cow waves, sort of.'
+    },
+    dragon:{
+      none:'No dragons here. You check twice.',
+      wake:'You tickle the sleeping dragon. It sneezes a smoke ring, grins, and goes back to sleep. It flies at night.',
+      sleep:'The dragon opens one eye. “Five more minutes…”',
+      fly:'“Wheee!” The dragon loops over the valley, its little flame lighting the night.'
+    }
   };
 
   // Readout copy. {n} = trains, {a} = driverless trains, {x} = how often the
@@ -3711,6 +3926,16 @@
     var LIFT_S = 2;               // seconds a tapped balloon spends rising and settling
     var EFFECT_S = 1.6;           // seconds a splash ring or a pop of flowers lasts
     var SOUND_VOLUME = 0.12;      // 0 to 1; the sounds are short beeps, so keep this low
+    var WIZARD_SPEED = 0.35;      // cells per second the wizard strolls; a bit slower than a cow
+    var DRAGON_SPEED = 0.45;      // radians per second round its night-time loop over the valley
+    var DRAGON_EASE = 0.5;        // share of the way per second it takes off or lands (1 = in a second)
+    var DRAGON_WAKE = 0.2;        // how dark (0 to NIGHT_DARK) it must be before the dragon flies
+    var GLINT_EVERY_S = 2.6;      // a hidden treasure twinkles once in this many seconds
+    var GLINT_S = 0.5;            // seconds each twinkle lasts; longer makes treasures easy to spot
+    var RAINBOW_S = 12;           // seconds the rainbow pebble's rainbow stays up
+    var CASTLE_OPEN_S = 4;        // seconds the drawbridge stays down after a knock
+    var CMD_MAX = 60;             // longest command the narrator reads, in characters
+    var CMD_PLACEHOLDER = 'Type a command, like LOOK or HELP';
 
     // The valley's toy-box palette. Fixed in every theme on purpose (see CSS);
     // only the trains read theme variables.
@@ -3723,6 +3948,7 @@
       amber:'#f4b740', red:'#e8554e', green:'#34d17a', cab:'#101216', wheel:'#2a2e35', cloud:'#ffffff',
       cow:'#fbfbf7', spot:'#2a2e35', duck:'#f7d046', beak:'#f08a24', bubble:'#ffffff', bubbleInk:'#16181c'
     };
+    var GOLD_INK = {body:'#f2c94c', stripe:'#b8860b', roof:'#e0b23a'};   // trains after the wizard's spell
     var CAR_COLORS = ['#e8554e','#5b8dd9','#f4b740','#9b6dd6','#f28fb0','#34d17a'];
 
     // Directions as link bits. A cell's links are N|E|S|W flags.
@@ -3741,6 +3967,9 @@
     var fireflies = [], confetti = [], balloon = null, dayClock = 0;
     var falling = [], effects = [], undoStack = [], badges = {}, tally = {spooked:0, cleared:0};
     var seasonIdx = 0, soundOn = false, audio = null;
+    var castle = null, royal = false, castleOpen = 0, wizard = null, dragon = null, trollCell = null;
+    var treasures = {}, held = [], scored = {}, score = 0, pendingPts = 0;
+    var riddleIdx = 0, riddleAsked = false, goldSpell = false, rainbow = 0;
     for(var si=0;si<BUILDER_SEASONS.length;si++) if(BUILDER_SEASONS[si].start){ seasonIdx = si; break; }
     function season(){ return BUILDER_SEASONS[seasonIdx]; }
     var tool = 'track', riders = 0, trainSerial = 0, riderClock = 0;
@@ -3794,6 +4023,17 @@
       for(r=0;r<rows;r++) for(c=0;c<cols;c++){
         if(terrain[r][c]==='grass' && !deco[r][c] && !onLoopRing(r,c) && rand()<0.13) deco[r][c] = 'tree';
       }
+      // A tiny castle on the meadow, off the edge ring and away from the
+      // roads, with at least one open neighbour where a station can go.
+      castle = null;
+      var keeps = [];
+      for(r=2;r<rows-2;r++) for(c=2;c<cols-2;c++){
+        if(terrain[r][c]!=='grass' || deco[r][c]==='house' || onLoopRing(r,c)) continue;
+        if(Math.abs(r-roadY) < 2 || Math.abs(c-roadX) < 2) continue;
+        var roomy = DIRS.some(function(d){ var nr = r+d.dr, nc = c+d.dc; return terrain[nr][nc]==='grass' && deco[nr][nc]!=='house'; });
+        if(roomy) keeps.push([r,c]);
+      }
+      if(keeps.length){ var k2 = keeps[Math.floor(rand()*keeps.length)]; castle = {r:k2[0], c:k2[1]}; deco[k2[0]][k2[1]] = 'castle'; }
     }
 
     // ── track model ──────────────────────────────────────────────────────────
@@ -3804,6 +4044,7 @@
     // starting with "!" that explains why not.
     function kindFor(t, r, c){
       if(deco[r][c]==='house') return '!Somebody lives there! Build around the house.';
+      if(deco[r][c]==='castle') return '!' + BUILDER_STORY.castle.noBuild;
       var T = BUILDER_TERRAIN[terrain[r][c]];
       var k = t==='track' ? T.plain : t;
       if(T.no.indexOf(k)!==-1) return '!' + T.why;
@@ -3882,6 +4123,9 @@
     function changed(){
       computeLines();
       cows.forEach(function(cow){ if(!cowCanStand(cow.tr, cow.tc)) rehomeCow(cow); });
+      if(wizard && !wizardCanStand(wizard.tr, wizard.tc)) placeWizard();
+      findTroll();
+      checkRoyal();
       paintLayers();
       readout();
       if(!running) frame(0);
@@ -3896,7 +4140,7 @@
     // Cows graze the meadow and amble along roads. Track on open ground is
     // fenced, so the only way onto the rails is a level crossing.
     function cowCanStand(r,c){
-      if(!inB(r,c) || deco[r][c]==='house') return false;
+      if(!inB(r,c) || deco[r][c]==='house' || deco[r][c]==='castle') return false;
       var t = terrain[r][c], p = grid[r][c];
       if(t!=='grass' && t!=='road') return false;
       return !p || p.k==='bridge' || p.k==='tunnel' || isCrossing(r,c);
@@ -3925,6 +4169,8 @@
       for(i=0;i<Math.round(FIREFLY_COUNT*cols/16);i++) fireflies.push({x:Math.random()*cols, y:Math.random()*rows, tw:Math.random()*6, a:Math.random()*6});
       balloon = {x:Math.random()*cols*0.6, y:rows*0.35, phase:Math.random()*6, lift:0};
       effects = [];
+      placeTreasures(); placeDragon(); placeWizard();
+      rainbow = 0; castleOpen = 0;
       makeFalling();
     }
     // Confetti and a cheer. Skipped under reduced motion; the verdict box
@@ -4333,12 +4579,13 @@
     // One carriage: livery body, roof, three windows (a face in each taken
     // seat), a coupler at the front and red tail lamps on the last car.
     function drawCarriage(t, cp, i){
+      var ink = goldSpell ? GOLD_INK : trainInk;
       ctx.save(); ctx.translate(cp.x, cp.y); ctx.rotate(cp.a);
       box(ctx, -0.3, -0.13, 0.66, 0.36, 'rgba(0,0,0,.2)');
       box(ctx, 0.3, -0.03, 0.1, 0.06, INK.wheel);
-      box(ctx, -0.34, -0.18, 0.66, 0.36, trainInk.body);
-      box(ctx, -0.34, -0.18, 0.66, 0.05, trainInk.stripe); box(ctx, -0.34, 0.13, 0.66, 0.05, trainInk.stripe);
-      box(ctx, -0.27, -0.09, 0.52, 0.18, trainInk.roof);
+      box(ctx, -0.34, -0.18, 0.66, 0.36, ink.body);
+      box(ctx, -0.34, -0.18, 0.66, 0.05, ink.stripe); box(ctx, -0.34, 0.13, 0.66, 0.05, ink.stripe);
+      box(ctx, -0.27, -0.09, 0.52, 0.18, ink.roof);
       for(var j=0;j<SEATS_PER_COACH;j++){
         var wx = -0.24 + j*0.17;
         box(ctx, wx, -0.05, 0.1, 0.1, INK.glass);
@@ -4361,11 +4608,12 @@
       });
     }
     function drawTrain(t){
+      var ink = goldSpell ? GOLD_INK : trainInk;
       ctx.save(); ctx.translate(t.x, t.y); ctx.rotate(t.ang);
       box(ctx, -0.36, -0.15, 0.78, 0.38, 'rgba(0,0,0,.2)');
-      box(ctx, -0.4, -0.2, 0.8, 0.4, trainInk.body);
-      box(ctx, -0.4, -0.2, 0.8, 0.06, trainInk.stripe); box(ctx, -0.4, 0.14, 0.8, 0.06, trainInk.stripe);
-      box(ctx, -0.3, -0.1, 0.44, 0.2, trainInk.roof);
+      box(ctx, -0.4, -0.2, 0.8, 0.4, ink.body);
+      box(ctx, -0.4, -0.2, 0.8, 0.06, ink.stripe); box(ctx, -0.4, 0.14, 0.8, 0.06, ink.stripe);
+      box(ctx, -0.3, -0.1, 0.44, 0.2, ink.roof);
       for(var i=0;i<3;i++) box(ctx, -0.27+i*0.15, -0.06, 0.08, 0.12, INK.glass);
       if(t.crew){ box(ctx, 0.2, -0.13, 0.16, 0.26, INK.amber); box(ctx, 0.25, -0.05, 0.08, 0.1, '#5a3a00'); }
       else { box(ctx, 0.2, -0.13, 0.16, 0.26, INK.cab); box(ctx, 0.27, -0.03, 0.05, 0.06, INK.green); }
@@ -4460,6 +4708,13 @@
           ctx.restore();
         });
       });
+      if(castle){ halo(castle.c+0.5, castle.r+0.5, 0.5, 0.15); ctx.globalAlpha = glow; box(ctx, castle.c+0.21, castle.r+0.38, 0.05, 0.08, '#ffe58a'); box(ctx, castle.c+0.74, castle.r+0.38, 0.05, 0.08, '#ffe58a'); }
+      if(dragon && dragon.fly > 0.5 && !reduce){
+        var fx = dragon.x + 0.36*dragon.face, fl = 0.06 + 0.04*Math.sin(time*13);   // a flickering little flame
+        ctx.globalAlpha = glow*0.8;
+        box(ctx, dragon.face > 0 ? fx : fx-fl, dragon.y-0.11, fl, 0.05, '#ff7a2e');
+        box(ctx, dragon.face > 0 ? fx+fl : fx-fl-0.04, dragon.y-0.1, 0.04, 0.03, '#ffd36a');
+      }
       cars.forEach(function(car){
         var x, y, ang;
         if(car.axis==='h'){ x = car.pos; y = roadY + 0.5 + (car.dir>0 ? 0.2 : -0.2); ang = car.dir>0 ? 0 : Math.PI; }
@@ -4530,7 +4785,12 @@
       echo:  function(){ [0,0.35,0.7].forEach(function(t,i){ tone(440,0.25,'sine',t); }); },
       pop:   function(){ tone(700,0.08,'sine',0,1400); },
       clack: function(){ tone(140,0.05,'square',0); tone(140,0.05,'square',0.12); },
-      hello: function(){ tone(520,0.12,'triangle',0); tone(660,0.16,'triangle',0.13); }
+      hello: function(){ tone(520,0.12,'triangle',0); tone(660,0.16,'triangle',0.13); },
+      chime: function(){ tone(988,0.12,'sine',0); tone(1319,0.35,'sine',0.1); },
+      fanfare:function(){ [523,523,523,698].forEach(function(f,i){ tone(f, i<3 ? 0.12 : 0.5, 'square', i*0.15); }); },
+      magic: function(){ [784,988,1175,1568,1976].forEach(function(f,i){ tone(f,0.2,'sine',i*0.06); }); },
+      giggle:function(){ [600,760,600,760].forEach(function(f,i){ tone(f,0.07,'square',i*0.09); }); },
+      roar:  function(){ tone(170,0.5,'sawtooth',0,90); }
     };
     function sfx(name){
       if(!soundOn || !audio || !SOUNDS[name]) return;
@@ -4548,6 +4808,8 @@
     function poke(x, y, r, c){
       var b = balloon, i, t;
       if(b && Math.abs(x-b.x) < 0.42 && y > b.y-0.6 && y < b.y+0.75){ b.lift = LIFT_S; react(b.x, b.y-0.4, pick(BUILDER_POKES.balloon)); sfx('hello'); return; }
+      if(dragon && near(x, y, dragon.x, dragon.y, 0.45)){ talkDragon(); return; }
+      if(wizard && (near(x, y, wizard.x, wizard.y-0.1, 0.42) || (Math.floor(wizard.x)===c && Math.floor(wizard.y)===r))){ talkWizard(); return; }
       for(i=0;i<trains.length;i++){
         t = trains[i];
         var hit = near(x, y, t.x, t.y, 0.45) || t.carPos.some(function(cp){ return near(x, y, cp.x, cp.y, 0.42); });
@@ -4555,6 +4817,9 @@
       }
       for(i=0;i<cows.length;i++) if(near(x, y, cows[i].x, cows[i].y, 0.4)){ cows[i].hop = HOP_S; cows[i].face *= -1; react(cows[i].x, cows[i].y, pick(BUILDER_POKES.cow)); sfx('moo'); return; }
       for(i=0;i<ducks.length;i++) if(near(x, y, ducks[i].x, ducks[i].y, 0.38)){ ducks[i].face *= -1; react(ducks[i].x, ducks[i].y, pick(BUILDER_POKES.duck)); sfx('quack'); return; }
+      if(trollCell && trollCell.r===r && trollCell.c===c){ talkTroll(); return; }
+      var found = treasureAt(r,c); if(found){ findTreasure(found); return; }
+      if(castle && castle.r===r && castle.c===c){ talkCastle(); return; }
       if(deco[r][c]==='house'){ react(c+0.5, r+0.4, pick(BUILDER_POKES.house)); sfx('hello'); return; }
       var tt = terrain[r][c];
       if(tt==='hill'){ react(c+0.5, r+0.3, pick(BUILDER_POKES.hill)); sfx('echo'); return; }
@@ -4563,6 +4828,403 @@
       if(tt==='road'){ react(x, y, pick(BUILDER_POKES.road)); sfx('honk'); return; }
       if(!reduce) effects.push({kind:'flowers', x:x, y:y, ttl:EFFECT_S});
       react(x, y, pick(BUILDER_POKES.grass)); sfx('pop');
+    }
+
+
+    // ── adventure: narrator, score, treasures, wizard, troll, castle, dragon ──
+    var STORY = BUILDER_STORY;
+    var POINTS_TOTAL = BUILDER_POINTS.reduce(function(s, p){ return s + p.pts; }, 0);
+    function itemById(id){ for(var i=0;i<BUILDER_ITEMS.length;i++) if(BUILDER_ITEMS[i].id===id) return BUILDER_ITEMS[i]; return null; }
+    function fillIn(s, v){ return s.replace(/\{(\w+)\}/g, function(m, k){ return v[k]!==undefined ? v[k] : m; }); }
+    function burst(x, y, hues, n){
+      if(reduce) return;
+      for(var i=0;i<n;i++){
+        var a = Math.random()*Math.PI*2, v = 1 + Math.random()*2.2;
+        confetti.push({x:x, y:y, vx:Math.cos(a)*v, vy:Math.sin(a)*v - 1.8, spin:Math.random()*6, color:hues[i%hues.length], ttl:CONFETTI_S*0.7});
+      }
+    }
+    // Points are counted once per BUILDER_POINTS row. They are shown with the
+    // next thing the narrator says, with the little score chime.
+    function award(id){
+      if(scored[id]) return;
+      BUILDER_POINTS.forEach(function(p){ if(p.id===id){ scored[id] = true; score += p.pts; pendingPts += p.pts; } });
+    }
+    // The narrator box: what you typed, then the answer. Screen readers read
+    // it out (the box is a polite live region).
+    function narrate(text, you){
+      if(pendingPts){
+        text += ' ' + fillIn(STORY.points, {n:pendingPts});
+        bubble(cols/2, 1.2, '+'+pendingPts+' points!');
+        sfx('chime');
+        pendingPts = 0;
+      }
+      var el = document.getElementById('bld-narr');
+      if(el){
+        el.textContent = '';
+        if(you){ var y = document.createElement('span'); y.className = 'you'; y.textContent = '> ' + you; el.appendChild(y); }
+        el.appendChild(document.createTextNode(text));
+      }
+      questPanel();
+    }
+    function questPanel(){
+      var s = document.getElementById('bld-score');
+      if(s) s.textContent = 'Score: ' + score + ' of ' + POINTS_TOTAL;
+      var inv = document.getElementById('bld-inv'), sig = held.join(',') || 'none';
+      if(!inv || inv.getAttribute('data-sig')===sig) return;
+      inv.setAttribute('data-sig', sig);
+      inv.innerHTML = held.length ? held.map(function(id){
+        var it = itemById(id);
+        return '<button class="bld-btn bld-item" type="button" data-item="'+id+'">'+iconSvg(it.icon)+'Use '+it.name+'</button>';
+      }).join('') : '<span class="bld-inv-empty">'+STORY.pockets+'</span>';
+    }
+    // "to the north-east" from one point to another, for the wizard's hints.
+    function compass(fx, fy, tx, ty){
+      var dx = tx-fx, dy = ty-fy;
+      if(Math.abs(dx) < 1.5 && Math.abs(dy) < 1.5) return STORY.dirs.here;
+      return STORY.dirs.list[(Math.round(Math.atan2(dy, dx)/(Math.PI/4)) + 8) % 8];
+    }
+    function blockedDeco(r,c){ return deco[r][c]==='house' || deco[r][c]==='castle'; }
+
+    // Treasures: one hidden cell per item not yet found.
+    function treasureAt(r,c){ for(var id in treasures) if(treasures[id].r===r && treasures[id].c===c) return id; return null; }
+    function placeTreasures(){
+      treasures = {};
+      function nextTo(r,c,t){ return DIRS.some(function(d){ return inB(r+d.dr, c+d.dc) && terrain[r+d.dr][c+d.dc]===t; }); }
+      function free(r,c){ return !deco[r][c] && !treasureAt(r,c) && !(r===0 && terrain[r][c]==='hill'); }
+      var tests = {
+        river:  function(r,c){ return terrain[r][c]==='grass' && nextTo(r,c,'river'); },
+        hill:   function(r,c){ return terrain[r][c]==='hill'; },
+        meadow: function(r,c){ return terrain[r][c]==='grass' && !nextTo(r,c,'river') && !nextTo(r,c,'road'); }
+      };
+      BUILDER_ITEMS.forEach(function(it){
+        if(held.indexOf(it.id)!==-1) return;
+        var want = tests[it.near] || tests.meadow;
+        var s = randomCell(function(r,c){ return free(r,c) && want(r,c); }) || randomCell(function(r,c){ return free(r,c) && terrain[r][c]==='grass'; });
+        if(s) treasures[it.id] = {r:s[0], c:s[1]};
+      });
+    }
+    function findTreasure(id){
+      var it = itemById(id), t = treasures[id];
+      delete treasures[id];
+      held.push(id);
+      award(id);
+      burst(t.c+0.5, t.r+0.5, ['#f7d046','#ffffff','#f4b740'], 20);
+      bubble(t.c+0.5, t.r+0.4, 'The '+it.name+'!');
+      narrate(fillIn(STORY.found, {item:it.name}) + ' ' + it.found);
+    }
+    function useItem(id, you){
+      var it = itemById(id);
+      if(!it || held.indexOf(id)===-1){ narrate(fillIn(STORY.noItem, {item:it ? it.name : id}), you); return; }
+      award('use-'+id);
+      if(id==='whistle'){
+        trains.forEach(function(t){ bubble(t.x, t.y, 'TOOT!'); });
+        for(var r=0;r<rows;r++) for(var c=0;c<cols;c++) if(isCrossing(r,c) && cowAt(r,c)){ tally.spooked++; spook(r,c); }
+        sfx('toot');
+        narrate(it.use, you);
+      } else if(id==='lantern'){
+        var base = Math.floor(dayClock/DAY_LENGTH_S)*DAY_LENGTH_S;
+        if(darkness() > DRAGON_WAKE){ dayClock = base + DAY_LENGTH_S; narrate(it.useDay, you); }   // phase 0: noon
+        else { dayClock = base + DAY_LENGTH_S*0.5; narrate(it.use, you); }                       // phase ½: midnight
+        sfx('magic');
+      } else {
+        rainbow = (reduce && rainbow > 0) ? 0 : RAINBOW_S;   // with reduced motion it stays until tossed again
+        sfx('magic');
+        narrate(it.use, you);
+      }
+      if(!running) frame(0);
+    }
+
+    // Fennimore the wizard wanders the meadow. He stays off the rails, except
+    // where a bridge or tunnel lets him walk over or under them.
+    function wizardCanStand(r,c){ return cowCanStand(r,c) && !isCrossing(r,c); }
+    function placeWizard(){
+      var s = randomCell(function(r,c){ return terrain[r][c]==='grass' && wizardCanStand(r,c) && !treasureAt(r,c); });
+      wizard = s ? {tr:s[0], tc:s[1], x:s[1]+0.5, y:s[0]+0.5, wait:2, face:1, fast:1} : null;
+    }
+    function talkWizard(you){
+      if(!wizard){ narrate(fillIn(STORY.nothere, {w:'wizard'}), you); return; }
+      wizard.wait = 3;
+      sfx('hello');
+      if(!scored.wizard){ award('wizard'); bubble(wizard.x, wizard.y, STORY.wizard.bubble); narrate(STORY.wizard.intro, you); return; }
+      var missing = BUILDER_ITEMS.filter(function(it){ return held.indexOf(it.id)===-1; });
+      if(missing.length){
+        var it = missing[0], t = treasures[it.id];
+        bubble(wizard.x, wizard.y, 'Hmm…');
+        narrate(t ? fillIn(STORY.wizard.hint, {item:it.name, where:compass(wizard.x, wizard.y, t.c+0.5, t.r+0.5)}) : fillIn(STORY.wizard.lost, {item:it.name}), you);
+        return;
+      }
+      if(!goldSpell){
+        goldSpell = true;
+        award('spell');
+        sfx('magic');
+        burst(wizard.x, wizard.y, ['#f7d046','#9b6dd6','#ffffff','#f4b740'], 50);
+        bubble(wizard.x, wizard.y, 'Shazzle-dazzle!');
+        narrate(STORY.wizard.spell, you);
+        return;
+      }
+      bubble(wizard.x, wizard.y, 'Hello again!');
+      narrate(pick(STORY.wizard.after), you);
+    }
+
+    // Grumbleknot the troll lives under the first track bridge over the river.
+    function findTroll(){
+      trollCell = null;
+      for(var r=0;r<rows && !trollCell;r++) for(var c=0;c<cols;c++){
+        var p = grid[r][c];
+        if(p && p.k==='bridge' && terrain[r][c]==='river'){ trollCell = {r:r, c:c, across:!!(p.L & (E|W)) || !(p.L & (N|S))}; break; }
+      }
+      if(!trollCell) riddleAsked = false;
+    }
+    // He peeks out from under the edge of the deck, on the downstream or right-hand side.
+    function trollXY(){ return trollCell.across ? [trollCell.c+0.5, trollCell.r+1.0] : [trollCell.c+1.0, trollCell.r+0.5]; }
+    function talkTroll(you){
+      if(!trollCell){ narrate(STORY.troll.none, you); return; }
+      var at = trollXY();
+      if(riddleIdx >= BUILDER_RIDDLES.length){ bubble(at[0], at[1], 'Hmph.'); narrate(STORY.troll.done, you); return; }
+      riddleAsked = true;
+      sfx('giggle');
+      bubble(at[0], at[1], STORY.troll.bubble);
+      narrate(fillIn(STORY.troll.ask, {q:BUILDER_RIDDLES[riddleIdx].q}), you);
+      var input = document.getElementById('bld-cmd-in');
+      if(input && !you) input.placeholder = 'Type ANSWER and your guess';
+    }
+    function answerRiddle(guess, you){
+      if(!trollCell || !riddleAsked){ narrate(STORY.troll.noQuestion, you); return; }
+      var R = BUILDER_RIDDLES[riddleIdx], ws = guess.split(' ');
+      if(R.a.some(function(a){ return ws.indexOf(a)!==-1; })){
+        award('riddle-'+riddleIdx);
+        riddleIdx++; riddleAsked = false;
+        var at = trollXY(); bubble(at[0], at[1], 'Correct!');
+        narrate(R.win + ' ' + (riddleIdx < BUILDER_RIDDLES.length ? STORY.troll.more : STORY.troll.last), you);
+      } else { sfx('giggle'); narrate(STORY.troll.wrong, you); }
+      var input = document.getElementById('bld-cmd-in');
+      if(input) input.placeholder = CMD_PLACEHOLDER;
+    }
+
+    // The castle: build a station beside it and the royal station opens.
+    function checkRoyal(){
+      if(!castle){ royal = false; return; }
+      var now = DIRS.some(function(d){ var r = castle.r+d.dr, c = castle.c+d.dc, p = inB(r,c) && grid[r][c]; return !!p && p.k==='station'; });
+      if(now && !royal){
+        royal = true;
+        award('royal');
+        sfx('fanfare');
+        burst(castle.c+0.5, castle.r+0.3, ['#f4b740','#e8554e','#ffffff','#5b8dd9'], 40);
+        bubble(castle.c+0.5, castle.r+0.2, 'Hooray!');
+        narrate(STORY.castle.royal);
+      }
+      royal = now;
+    }
+    function talkCastle(you){
+      if(!castle){ narrate(STORY.castle.none, you); return; }
+      castleOpen = CASTLE_OPEN_S;
+      sfx('hello');
+      bubble(castle.c+0.5, castle.r+0.2, royal ? 'Hooray!' : 'Hail, traveler!');
+      narrate(royal ? STORY.castle.after : STORY.castle.talk, you);
+    }
+
+    // The dragon naps on the mountain by day and loops over the valley at night.
+    function placeDragon(){
+      var best = null;
+      for(var r=0;r<rows;r++) for(var c=0;c<cols;c++){
+        if(terrain[r][c]!=='hill' || treasureAt(r,c)) continue;
+        if(!best || r < best[0] || (r===best[0] && c > best[1])) best = [r,c];
+      }
+      dragon = best ? {r:best[0], c:best[1], x:best[1]+0.5, y:best[0]+0.55, fly:0, a:-Math.PI/2, hop:0, face:-1} : null;
+    }
+    function dragonPos(){
+      var d = dragon, k = d.fly*d.fly*(3 - 2*d.fly);
+      var ex = cols/2 + Math.cos(d.a)*cols*0.36, ey = rows*0.42 + Math.sin(d.a)*rows*0.26;
+      var hx = d.c+0.5, hy = d.r+0.55;
+      d.x = hx + (ex-hx)*k; d.y = hy + (ey-hy)*k;
+      d.face = k > 0.5 ? (Math.sin(d.a) > 0 ? -1 : 1) : -1;
+    }
+    function talkDragon(you){
+      if(!dragon){ narrate(STORY.dragon.none, you); return; }
+      var first = !scored.dragon;
+      award('dragon');
+      sfx('roar');
+      if(dragon.fly > 0.5){ bubble(dragon.x, dragon.y, 'Wheee!'); narrate(STORY.dragon.fly, you); return; }
+      dragon.hop = HOP_S;
+      if(!reduce) effects.push({kind:'ring', x:dragon.x+0.3, y:dragon.y-0.15, ttl:EFFECT_S});
+      bubble(dragon.x, dragon.y, first ? '*sneeze*' : 'Zzz…');
+      narrate(first ? STORY.dragon.wake : STORY.dragon.sleep, you);
+    }
+
+    // ── the typed-command parser ─────────────────────────────────────────────
+    function words(s){
+      return s.toLowerCase().replace(/[^a-z0-9?' ]+/g, ' ').split(/\s+/).filter(function(w){ return w && BUILDER_WORDS.skip.indexOf(w)===-1; });
+    }
+    function lookup(map, w){ for(var k in map) if(map[k].indexOf(w)!==-1) return k; return null; }
+    // Is the thing a noun names in the valley right now?
+    function present(noun){
+      switch(noun){
+        case 'wizard': return !!wizard;
+        case 'troll':  return !!trollCell;
+        case 'castle': return !!castle;
+        case 'dragon': return !!dragon;
+        case 'cow':    return cows.length > 0;
+        case 'duck':   return ducks.length > 0;
+        case 'house':  return deco.some(function(row){ return row.indexOf('house')!==-1; });
+        case 'balloon':return !!balloon;
+        default:       return true;
+      }
+    }
+    function lookAround(you){
+      var t = trains.length, bits = [fillIn(STORY.look.base, {cows:cows.length, trains:t===0 ? 'no trains' : t===1 ? '1 train' : t+' trains'})];
+      if(castle) bits.push(STORY.look.castle);
+      if(wizard) bits.push(STORY.look.wizard);
+      if(trollCell) bits.push(STORY.look.troll);
+      if(dragon) bits.push(dragon.fly > 0.5 ? STORY.look.dragonFly : STORY.look.dragon);
+      if(Object.keys(treasures).length) bits.push(STORY.look.glint);
+      narrate(bits.join(' '), you);
+    }
+    function look(noun, w, you){
+      if(!noun || noun==='valley'){ lookAround(you); return; }
+      var it = itemById(noun);
+      if(it){ narrate(held.indexOf(noun)!==-1 ? it.found : fillIn(STORY.notFound, {item:it.name}), you); return; }
+      if(!present(noun)){ narrate(fillIn(STORY.nothere, {w:w}), you); return; }
+      if(noun==='train' && !trains.length){ narrate(STORY.noTrains, you); return; }
+      narrate(STORY.looks[noun] || fillIn(STORY.nothere, {w:w}), you);
+    }
+    function talk(noun, w, you){
+      if(noun==='wizard'){ talkWizard(you); return; }
+      if(noun==='troll'){ talkTroll(you); return; }
+      if(noun==='castle'){ talkCastle(you); return; }
+      if(noun==='dragon'){ talkDragon(you); return; }
+      if(!noun){ narrate(STORY.talkWhom, you); return; }
+      if(!present(noun)){ narrate(fillIn(STORY.nothere, {w:w}), you); return; }
+      if(noun==='train'){
+        if(!trains.length){ narrate(STORY.noTrains, you); return; }
+        var t = pick(trains); sfx('toot');
+        narrate(pick(t.crew ? BUILDER_POKES.trainCrew : BUILDER_POKES.trainAuto).replace('{name}', t.name), you); return;
+      }
+      var said = {cow:'cow', duck:'duck', house:'house', hill:'hill', balloon:'balloon', river:'river', road:'road', track:'track'}[noun];
+      narrate(said ? pick(BUILDER_POKES[said]) : STORY.talkWhom, you);
+    }
+    function take(noun, w, you){
+      if(!noun){ narrate(STORY.takeWhat, you); return; }
+      var it = itemById(noun);
+      if(it){ narrate(fillIn(held.indexOf(noun)!==-1 ? STORY.already : STORY.notFound, {item:it.name}), you); return; }
+      narrate(STORY.takes[noun] || STORY.takes.other, you);
+    }
+    function command(raw){
+      var text = raw.trim().slice(0, CMD_MAX);
+      if(!text) return;
+      var ws = words(text), verb = ws.length ? lookup(BUILDER_WORDS.verbs, ws[0]) : null, rest = verb ? ws.slice(1) : ws;
+      var noun = null, w = rest.join(' ');
+      for(var i=0;i<rest.length && !noun;i++) noun = lookup(BUILDER_WORDS.nouns, rest[i]);
+      if(!verb && riddleAsked){ answerRiddle(ws.join(' '), text); return; }   // a bare guess
+      if(!verb && noun) verb = 'look';                                       // "cow" alone means look at it
+      switch(verb){
+        case 'help':      narrate(STORY.help, text); return;
+        case 'score':     narrate(fillIn(STORY.score, {s:score, t:POINTS_TOTAL}), text); return;
+        case 'inventory': narrate(held.length ? fillIn(STORY.carrying, {list:held.map(function(id){ return itemById(id).name; }).join(', ')}) : STORY.pockets, text); return;
+        case 'answer':    answerRiddle(w, text); return;
+        case 'look':      look(noun, w || text, text); return;
+        case 'talk':      talk(noun, w, text); return;
+        case 'give':      talk('wizard', w, text); return;
+        case 'take':      take(noun, w, text); return;
+        case 'use':
+          if(noun && itemById(noun)) useItem(noun, text);
+          else narrate(noun ? fillIn(STORY.cantUse, {w:w}) : STORY.useWhat, text);
+          return;
+      }
+      if(verb && STORY.silly[verb]){ narrate(STORY.silly[verb], text); return; }
+      narrate(fillIn(STORY.unknown, {w:text}), text);
+    }
+
+    // ── adventure drawing ────────────────────────────────────────────────────
+    function drawCastle(cs, time){
+      var c = cs.c, r = cs.r, SN = season(), STONE = '#bdb8aa', STONE2 = '#958f80';
+      box(ctx, c+0.04, r+0.14, 0.92, 0.82, SN.river);                    // moat
+      box(ctx, c+0.13, r+0.22, 0.74, 0.66, SN.grass);                    // island
+      box(ctx, c+0.26, r+0.4, 0.48, 0.42, STONE);                        // keep
+      for(var i=0;i<4;i++) box(ctx, c+0.27+i*0.13, r+0.34, 0.07, 0.07, STONE);
+      box(ctx, c+0.15, r+0.26, 0.16, 0.56, STONE2); box(ctx, c+0.69, r+0.26, 0.16, 0.56, STONE2);
+      box(ctx, c+0.13, r+0.2, 0.2, 0.08, INK.roof); box(ctx, c+0.67, r+0.2, 0.2, 0.08, INK.roof);
+      if(SN.snowy){ box(ctx, c+0.13, r+0.19, 0.2, 0.04, INK.snow); box(ctx, c+0.67, r+0.19, 0.2, 0.04, INK.snow); }
+      var wave = reduce ? 0 : Math.sin(time*5)*0.03, drop = royal ? 0 : 0.06, flag = royal ? INK.amber : INK.red;
+      [c+0.22, c+0.76].forEach(function(px){
+        box(ctx, px, r+0.02, 0.02, 0.18, INK.trunk);
+        box(ctx, px+0.02, r+0.03+drop, 0.11+wave, 0.06, flag);
+      });
+      box(ctx, c+0.21, r+0.38, 0.05, 0.08, INK.cab); box(ctx, c+0.74, r+0.38, 0.05, 0.08, INK.cab);
+      if(royal){ box(ctx, c+0.48, r+0.24, 0.06, 0.06, '#f1c9a5'); box(ctx, c+0.47, r+0.2, 0.08, 0.04, INK.amber); box(ctx, c+0.46, r+0.3, 0.1, 0.06, '#9b6dd6'); }
+      if(royal || castleOpen > 0){ box(ctx, c+0.42, r+0.62, 0.16, 0.2, INK.cab); box(ctx, c+0.41, r+0.8, 0.18, 0.17, INK.deck); }
+      else { box(ctx, c+0.42, r+0.6, 0.16, 0.22, INK.deck); box(ctx, c+0.43, r+0.66, 0.14, 0.02, INK.deckEdge); box(ctx, c+0.43, r+0.74, 0.14, 0.02, INK.deckEdge); }
+    }
+    function drawWizard(w, time){
+      box(ctx, w.x-0.16, w.y+0.18, 0.32, 0.06, 'rgba(0,0,0,.18)');
+      ctx.save(); ctx.translate(w.x, w.y); ctx.scale(w.face, 1);
+      var ROBE = '#6a4fb3', HAT = '#4a3590';
+      box(ctx, -0.12, -0.02, 0.24, 0.22, ROBE); box(ctx, -0.15, 0.12, 0.3, 0.08, ROBE);
+      box(ctx, -0.09, -0.14, 0.18, 0.12, '#f1c9a5');
+      box(ctx, -0.08, -0.05, 0.16, 0.12, '#f2f2f2'); box(ctx, -0.04, 0.07, 0.08, 0.06, '#f2f2f2');
+      box(ctx, 0.04, -0.11, 0.03, 0.03, INK.cab);
+      box(ctx, -0.14, -0.18, 0.28, 0.05, HAT); box(ctx, -0.09, -0.27, 0.18, 0.09, HAT); box(ctx, -0.05, -0.35, 0.1, 0.09, HAT); box(ctx, 0.02, -0.39, 0.06, 0.05, HAT);
+      box(ctx, -0.03, -0.25, 0.05, 0.05, '#f7d046');
+      box(ctx, 0.16, -0.2, 0.03, 0.4, INK.trunk);
+      ctx.globalAlpha = reduce ? 1 : 0.55 + 0.45*Math.sin(time*5);
+      box(ctx, 0.14, -0.26, 0.07, 0.07, INK.amber);
+      ctx.globalAlpha = 1;
+      ctx.restore();
+    }
+    function drawTroll(time){
+      var at = trollXY(), blink = !reduce && (time % 4) < 0.15, bob = reduce ? 0 : Math.sin(time*1.5)*0.02;
+      var SKIN = '#7aa35a';
+      ctx.save(); ctx.translate(at[0], at[1] + bob);
+      box(ctx, -0.18, 0.06, 0.36, 0.03, INK.ripple);
+      box(ctx, -0.16, -0.12, 0.32, 0.2, SKIN);
+      box(ctx, -0.21, -0.07, 0.06, 0.08, SKIN); box(ctx, 0.15, -0.07, 0.06, 0.08, SKIN);
+      box(ctx, -0.07, -0.18, 0.14, 0.06, INK.red);
+      if(blink){ box(ctx, -0.09, -0.04, 0.06, 0.02, INK.cab); box(ctx, 0.03, -0.04, 0.06, 0.02, INK.cab); }
+      else { box(ctx, -0.09, -0.07, 0.06, 0.06, '#ffffff'); box(ctx, 0.03, -0.07, 0.06, 0.06, '#ffffff'); box(ctx, -0.07, -0.05, 0.03, 0.03, INK.cab); box(ctx, 0.05, -0.05, 0.03, 0.03, INK.cab); }
+      box(ctx, -0.025, -0.01, 0.05, 0.05, '#5e8a44');
+      if(riddleAsked){ box(ctx, 0.24, -0.16, 0.08, 0.03, '#ffffff'); box(ctx, 0.3, -0.14, 0.03, 0.06, '#ffffff'); box(ctx, 0.26, -0.08, 0.04, 0.04, '#ffffff'); box(ctx, 0.26, -0.01, 0.04, 0.03, '#ffffff'); }
+      ctx.restore();
+    }
+    function zee(x, y, s, a){
+      ctx.globalAlpha = Math.max(0, a);
+      box(ctx, x, y, s, s*0.22, '#ffffff'); box(ctx, x+s*0.5, y+s*0.26, s*0.3, s*0.22, '#ffffff');
+      box(ctx, x+s*0.2, y+s*0.52, s*0.3, s*0.22, '#ffffff'); box(ctx, x, y+s*0.78, s, s*0.22, '#ffffff');
+      ctx.globalAlpha = 1;
+    }
+    function drawDragon(d, time){
+      var flying = d.fly > 0.05, flap = flying && !reduce ? Math.sin(time*10) : 0, hop = d.hop > 0 ? Math.sin(d.hop/HOP_S*Math.PI)*0.2 : 0;
+      var G = '#3fae6a', G2 = '#2c8a52', BELLY = '#f4d58a';
+      if(flying){ ctx.fillStyle = 'rgba(0,0,0,.10)'; ctx.fillRect(d.x-0.2, d.y+0.9, 0.4, 0.1); }
+      ctx.save(); ctx.translate(d.x, d.y - hop); ctx.scale(d.face, 1);
+      box(ctx, -0.34, 0.04, 0.12, 0.06, G2); box(ctx, -0.42, -0.02, 0.08, 0.06, G2); box(ctx, -0.46, -0.06, 0.05, 0.05, INK.red);
+      box(ctx, -0.22, -0.06, 0.36, 0.18, G); box(ctx, -0.16, 0.04, 0.24, 0.08, BELLY);
+      var wy = flying ? -0.14 - flap*0.1 : -0.1;
+      box(ctx, -0.12, wy, 0.16, 0.08, G2); box(ctx, -0.08, wy-0.07, 0.08, 0.07, G2);
+      box(ctx, 0.1, -0.16, 0.16, 0.14, G); box(ctx, 0.24, -0.12, 0.07, 0.08, G);
+      box(ctx, 0.12, -0.2, 0.03, 0.05, BELLY); box(ctx, 0.19, -0.2, 0.03, 0.05, BELLY);
+      if(flying || d.hop > 0) box(ctx, 0.19, -0.12, 0.04, 0.04, INK.cab); else box(ctx, 0.17, -0.1, 0.06, 0.02, INK.cab);
+      box(ctx, -0.14, 0.12, 0.05, 0.06, G2); box(ctx, 0.04, 0.12, 0.05, 0.06, G2);
+      ctx.restore();
+      if(!flying && !(d.hop > 0)){ var zt = reduce ? 0.3 : (time*0.6) % 1; zee(d.x+0.16, d.y-0.38-zt*0.3, 0.12, 1-zt); }
+    }
+    // A treasure twinkles for a moment every few seconds (always, with reduced motion).
+    function drawGlints(time){
+      for(var id in treasures){
+        var t = treasures[id], k = reduce ? 0.5 : ((time + t.r*0.37 + t.c*0.71) % GLINT_EVERY_S) / GLINT_S;
+        if(k > 1) continue;
+        var a = Math.sin(k*Math.PI), s = 0.08 + a*0.14, x = t.c+0.5, y = t.r+0.5;
+        ctx.globalAlpha = reduce ? 0.9 : a;
+        box(ctx, x-s, y-0.02, s*2, 0.04, '#ffffff'); box(ctx, x-0.02, y-s, 0.04, s*2, '#ffffff');
+        box(ctx, x-0.04, y-0.04, 0.08, 0.08, '#fff4c2');
+      }
+      ctx.globalAlpha = 1;
+    }
+    function drawRainbow(){
+      if(rainbow <= 0) return;
+      var a = reduce ? 0.55 : 0.55*Math.min(1, rainbow/2, (RAINBOW_S - rainbow)/1.2);
+      var hues = ['#e8554e','#f08a24','#f7d046','#34d17a','#5b8dd9','#9b6dd6'];
+      ctx.save(); ctx.globalAlpha = Math.max(0, a); ctx.lineWidth = 0.15;
+      for(var i=0;i<hues.length;i++){ ctx.strokeStyle = hues[i]; ctx.beginPath(); ctx.arc(cols/2, rows*1.05, rows*0.85 - i*0.15, Math.PI, Math.PI*2); ctx.stroke(); }
+      ctx.restore();
     }
 
     // ── undo ─────────────────────────────────────────────────────────────────
@@ -4685,17 +5347,23 @@
       ctx.globalAlpha = 1;
       ducks.forEach(function(d){ drawDuck(d, time); });
       cars.forEach(drawCar);
+      if(castle) drawCastle(castle, time);
       cows.forEach(drawCow);
+      if(wizard) drawWizard(wizard, time);
       effects.forEach(drawEffect);
       drawTrainsOn(function(k){ return k!=='tunnel' && k!=='bridge'; });
+      if(trollCell) drawTroll(time);
       ctx.setTransform(1,0,0,1,0,0);
       ctx.drawImage(bridgeLayer, 0, 0);
       ctx.setTransform(canvas.width/cols, 0, 0, canvas.height/rows, 0, 0);
       drawTrainsOn(function(k){ return k==='bridge'; });
       clouds.forEach(drawCloud);
+      drawRainbow();
       if(balloon) drawBalloon(balloon, time);
+      if(dragon){ if(reduce){ dragon.fly = darkness() > DRAGON_WAKE ? 1 : 0; dragonPos(); } drawDragon(dragon, time); }
       drawFalling();
       drawNight(darkness(), time);
+      drawGlints(time);
       drawConfetti();
       bubbles.forEach(drawBubble);
       // The piece being moved follows the pointer.
@@ -4727,6 +5395,16 @@
         if(f.y > rows){ f.y = -0.1; f.x = Math.random()*cols; }
       });
       cows.forEach(function(cow){ if(cow.hop > 0) cow.hop -= dt; });
+      if(wizard) wander([wizard], dt, WIZARD_SPEED, wizardCanStand);
+      if(dragon){
+        var want = darkness() > DRAGON_WAKE ? 1 : 0;
+        dragon.fly += Math.max(-dt*DRAGON_EASE, Math.min(dt*DRAGON_EASE, want - dragon.fly));
+        if(dragon.fly > 0) dragon.a += DRAGON_SPEED*dt;
+        if(dragon.hop > 0) dragon.hop -= dt;
+        dragonPos();
+      }
+      if(rainbow > 0) rainbow -= dt;
+      if(castleOpen > 0) castleOpen -= dt;
       if(balloon && balloon.lift > 0) balloon.lift -= dt;
       effects.forEach(function(e){ e.ttl -= dt; });
       effects = effects.filter(function(e){ return e.ttl > 0; });
@@ -4778,7 +5456,7 @@
         for(var r=0;r<Math.min(rows,oldRows);r++) for(var c=0;c<Math.min(cols,oldCols);c++){
           var p = old[r][c]; if(!p) continue;
           var k = kindFor(p.k, r, c);
-          if(k.charAt(0)==='!') k = deco[r][c]==='house' ? null : BUILDER_TERRAIN[terrain[r][c]].plain;
+          if(k.charAt(0)==='!') k = blockedDeco(r,c) ? null : BUILDER_TERRAIN[terrain[r][c]].plain;
           if(!k) continue;
           if(deco[r][c]) deco[r][c] = null;
           grid[r][c] = {k:k, L:p.L, waiting:p.waiting};
@@ -4929,6 +5607,11 @@
     function describe(r,c){
       var T = BUILDER_TERRAIN[terrain[r][c]], p = grid[r][c], s = 'Row '+(r+1)+', column '+(c+1)+': '+T.label;
       if(deco[r][c]==='house') s += ', a house';
+      if(deco[r][c]==='castle') s += ', the castle';
+      if(treasureAt(r,c)) s += ', something twinkles here';
+      if(wizard && Math.floor(wizard.x)===c && Math.floor(wizard.y)===r) s += ', the wizard';
+      if(trollCell && trollCell.r===r && trollCell.c===c) s += ', a troll under the bridge';
+      if(dragon && dragon.fly < 0.5 && dragon.r===r && dragon.c===c) s += ', a sleeping dragon';
       if(p) s += ', ' + (isCrossing(r,c) ? 'level crossing' : p.k);
       if(trains.some(function(t){ return t.r===r && t.c===c; })) s += ', a train';
       return s;
@@ -5027,6 +5710,19 @@
       soundBtn.textContent = soundOn ? 'Sound on' : 'Sound off';
       if(soundOn) sfx('toot');
     });
+    document.getElementById('bld-cmd').addEventListener('submit', function(e){
+      e.preventDefault();
+      var input = document.getElementById('bld-cmd-in');
+      command(input.value);
+      input.value = '';
+      if(!running) frame(0);
+    });
+    document.getElementById('bld-inv').addEventListener('click', function(e){
+      var b = e.target.closest('.bld-item'); if(!b) return;
+      var it = itemById(b.getAttribute('data-item'));
+      if(it) useItem(it.id, 'use ' + it.name);
+    });
+    narrate(STORY.intro);
 
     // ── readout ──────────────────────────────────────────────────────────────
     function times(n){ return n===1 ? 'once' : n===2 ? 'twice' : n+' times'; }
