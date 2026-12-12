@@ -77,7 +77,10 @@ draws, so adding a row is one entry:
   The adventure layer has its own five: `BUILDER_POINTS` (every way to score; the total
   is their sum), `BUILDER_ITEMS` (the three treasures), `BUILDER_RIDDLES` (the troll's),
   `BUILDER_WORDS` (verbs and nouns the typed-command box understands) and
-  `BUILDER_STORY` (everything the narrator says).
+  `BUILDER_STORY` (everything the narrator says). The valley extras add three more:
+  `BUILDER_PLACE_NAMES` (name parts for valleys and stations), `BUILDER_SPEEDS` (the
+  Speed button's steps) and `BUILDER_EXTRAS` (words for the clock, station stops,
+  postcards and share links).
 
 **Not data-driven (hand-typed markup):** the six US ladder rows on tab 1 (including
 each row's `data-tip` crew-dot text and bar widths), the timeline, the five-question
@@ -156,7 +159,9 @@ back to system faces offline), then check:
    track with the keyboard (arrows, Enter, keys 1–8, Z to undo). Cycle the seasons, tap
    things with Say hi, turn on sound, and check a badge ticks over in Missions. Type LOOK
    and HELP in the narrator box, talk to the wizard, tap a twinkle, build a bridge over
-   the river and answer the troll, and put a station beside the castle. Try it on a phone: dragging on the
+   the river and answer the troll, and put a station beside the castle. Press Speed (and
+   P) through fast and paused, save a Postcard, and press Share link, then open the copied
+   link in a new tab and check the same valley comes back. Try it on a phone: dragging on the
    board lays track and the page still scrolls outside it.
 
 ## Train graphics
@@ -202,6 +207,17 @@ and lets the reader lay track, then tells them whether their trains need a drive
   that turns every train gold. All characters are original: the old Sierra adventure
   games are the inspiration for the style only, so keep names, art and scenes from any
   real game out of it.
+- **Valley extras:** each board size has a made-up valley name, and each station a town
+  name taken from its position (so names survive moves, undo and resizes without being
+  stored); trains call out the town when they stop. A clock in the corner reads the day
+  cycle. Speed steps through normal, fast and paused (fast runs two simulation steps per
+  frame rather than one big step, so trains can't skip a station). Engines puff steam in
+  the open, fish leap from the river, and a flock crosses the sky (bats after dark).
+  **Postcard** saves the board as a PNG with a caption. **Share link** copies a
+  `#valley=` link holding the size, season, track and trains (not the score); opening
+  one opens tab 6 with that valley, re-fitting every piece to the ground and dropping
+  anything that doesn't fit. The format is described above `encodeValley()`: bump
+  `SHARE_VERSION` if it ever changes, or old links will load wrong.
 - **Motion:** day and night cycle, cars, cows, ducks, fireflies, a balloon, falling
   petals, leaves or snow, and a confetti burst when a line goes fully driverless. All tuning numbers are named
   constants at the top of the script. Under reduced motion it draws one still daytime
