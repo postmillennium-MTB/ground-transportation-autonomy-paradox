@@ -291,6 +291,7 @@ content. These arrays/objects live there:
 | v1.13 | Tab 06 "Build a line": a track builder with drag-to-draw track, automatic bridges and tunnels, stations, move and erase, click-to-add trains, a grid size slider, cars, cows, ducks, fireflies, a balloon and a day/night cycle; a verdict box says whether the line needs a driver (level crossings) or runs driverless, with confetti when it flips; keyboard and touch support, reduced-motion still frame |
 | v1.14 | Track builder extras: trains pull 1–3 coaches with riders in the windows, a Missions badge list, a Say hi tool (tap trains, cows, ducks, houses, the balloon, mountains), a Season button (spring petals, autumn leaves, winter snow), Undo (button and Z key), optional synthesized sound |
 | v1.11 | Docs: added `CLAUDE.md`; README brought up to date (file name, font loading, live link, kicker/counter/share, quiz, ladder auto-demo, tier badge color) |
+| v1.15 | Dec 2026 fix: "Share this stat" now shares `/autonomy-paradox/` (it shared `/autonomy-paradox.html`, which the site does not have, so shared stats landed on the 404 page); canonical, `og:url`, share image and footer site link now use `www.postmillenniumrenaissance.com`, matching the site |
 
 ---
 

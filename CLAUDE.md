@@ -205,13 +205,13 @@ and lets the reader lay track, then tells them whether their trains need a drive
 - **Inline timing numbers.** Tooltip auto-hide (3200 ms), share-button reset (1800 ms),
   fill-bar delay (120 ms) and the ladder auto-demo (1600 ms, 2600 ms, 0.4 visibility)
   are typed inside their functions, not named constants. Name them if you touch them.
-- **Share link (unchecked).** The "Share this stat" button shares
-  `https://www.postmillenniumrenaissance.com/autonomy-paradox.html`. The site repo has
-  no such file; the page lives at `/autonomy-paradox/`. Confirm on the live site before
-  changing it.
-- **Two spellings of the domain.** This file's canonical and `og:url` use
-  `https://postmillenniumrenaissance.com/autonomy-paradox/` (no `www`); the wrapper in
-  `pmr-website` uses `www`. Ask Jon which is right before changing either.
+- **Share link.** The "Share this stat" button shares
+  `https://www.postmillenniumrenaissance.com/autonomy-paradox/`. It used to share
+  `/autonomy-paradox.html`, which the site never had; `pmr-website` now keeps a small
+  redirect page at that old address so links already shared still open the tool.
+- **One spelling of the domain.** Canonical, `og:url`, share image and the footer site link
+  use `https://www.postmillenniumrenaissance.com/...` (with `www`), matching the site's
+  `CNAME` and the wrapper in `pmr-website`.
 - **Stale comments.** The panel 4 markup comment ("SECTION C: 12-COUNTRY BREAKDOWN") and
   its CSS header ("12-COUNTRY STACKED BAR CHART") say 12; the chart has 16 countries.
 - **No license line in the footer.** The `pmr-website` CLAUDE.md says the tool inside a
