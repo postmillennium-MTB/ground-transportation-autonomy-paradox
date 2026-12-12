@@ -1205,6 +1205,86 @@
     .fill,.mc-fill{transition:none}
   }
 
+  /* ---------- TRACK BUILDER (tab 06) ----------
+     The board is a canvas; everything around it (tool buttons, size slider,
+     readout) is ordinary DOM so it stays keyboard- and screen-reader-friendly.
+     The little world inside the canvas keeps its own fixed toy-box palette in
+     every theme (like the dispatch board stays dark); only the trains repaint
+     with the livery. */
+  .bld-bar{
+    display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px;
+  }
+  .bld-tool{
+    appearance:none;cursor:pointer;display:flex;align-items:center;gap:7px;
+    background:var(--steel-2);border:1px solid var(--line-solid);border-radius:5px;
+    padding:6px 10px 6px 7px;min-height:38px;
+    font-family:'IBM Plex Sans',sans-serif;font-size:13px;font-weight:500;color:var(--ink-dim);
+    transition:border-color .15s,color .15s,background .15s;
+  }
+  .bld-tool:hover{border-color:var(--ink-faint);color:var(--ink)}
+  .bld-tool[aria-pressed="true"]{background:var(--accent-wash);border-color:var(--accent-dk);color:var(--ink)}
+  .bld-tool:focus-visible,.bld-btn:focus-visible,.bld-size input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  .bld-tool svg{width:20px;height:20px;flex-shrink:0;image-rendering:pixelated}
+  .bld-tool kbd{
+    font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--ink-faint);
+    border:1px solid var(--line-solid);border-radius:3px;padding:0 4px;
+  }
+  @media (max-width:620px){ .bld-tool kbd{display:none} }
+  .bld-opts{
+    display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:12px;
+    font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--ink-dim);
+  }
+  .bld-size{display:flex;align-items:center;gap:8px}
+  .bld-size input{accent-color:var(--accent);width:150px}
+  .bld-size output{color:var(--ink);min-width:62px}
+  .bld-btn{
+    appearance:none;cursor:pointer;background:none;border:1px solid var(--line-solid);
+    border-radius:5px;padding:6px 11px;min-height:34px;
+    font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--ink-dim);
+  }
+  .bld-btn:hover{color:var(--ink);border-color:var(--ink-faint)}
+  .bld-stage{
+    position:relative;background:#5fae57;border:1px solid var(--line-solid);
+    border-radius:var(--radius);overflow:hidden;
+  }
+  /* touch-action:none so a finger drag lays track instead of scrolling the
+     page. The cost: on a phone you scroll past the board by touching outside
+     it. The board never fills the whole screen, so there is always room. */
+  #bld-canvas{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair;image-rendering:pixelated}
+  #bld-canvas:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+  .bld-hint{font-size:13px;color:var(--ink-dim);margin:8px 0 0;min-height:1.5em}
+  .bld-hint b{color:var(--ink)}
+  .bld-out{
+    display:grid;grid-template-columns:1fr;gap:12px;margin-top:14px;
+  }
+  @media (min-width:760px){ .bld-out{grid-template-columns:1.25fr 1fr} }
+  .bld-verdict{
+    position:relative;background:var(--steel-2);border:1px solid var(--line-solid);
+    border-radius:var(--radius);padding:16px 18px 16px 22px;overflow:hidden;
+  }
+  .bld-verdict::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--line-solid)}
+  .bld-verdict.ok::before{background:var(--green);box-shadow:0 0 12px #34d17a66}
+  .bld-verdict.crew::before{background:var(--red);box-shadow:0 0 12px #e8554e55}
+  .bld-verdict.mix::before{background:var(--amber)}
+  .bld-vk{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:6px}
+  .bld-vbig{font-family:'Saira Condensed',sans-serif;font-weight:800;font-size:clamp(26px,5vw,36px);line-height:1;text-transform:uppercase;margin-bottom:8px}
+  .bld-verdict.ok .bld-vbig{color:var(--green)}
+  .bld-verdict.crew .bld-vbig{color:var(--red)}
+  .bld-verdict.mix .bld-vbig{color:var(--amber)}
+  .bld-vtext{font-size:14px;color:var(--ink-dim)}
+  .bld-vtext b{color:var(--ink)}
+  .bld-stats{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line-solid);
+    border:1px solid var(--line-solid);border-radius:var(--radius);overflow:hidden;
+  }
+  .bld-stat{background:var(--steel-2);padding:10px 12px}
+  .bld-stat .n{font-family:'Saira Condensed',sans-serif;font-weight:800;font-size:26px;line-height:1;color:var(--ink)}
+  .bld-stat .l{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);margin-top:4px}
+  .bld-stat.warn .n{color:var(--amber)}
+  .bld-cap{font-size:13px;color:var(--ink-dim);margin-top:14px;max-width:72ch}
+  .bld-cap .tier{font-size:10px;padding:2px 7px;border-radius:3px;letter-spacing:.1em;font-weight:600;text-transform:uppercase;margin-right:6px;font-family:'IBM Plex Mono',monospace}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
   /* ---------- KICKER + LIVE COUNTER + SHARE ---------- */
   .kicker{
     margin:14px 0 6px;padding:16px clamp(14px,2.5vw,22px);
@@ -1356,6 +1436,9 @@
     </button>
     <button class="tab" role="tab" id="tab-metro" aria-controls="panel-metro" aria-selected="false">
       <span class="tn">05</span> US metro spotlight
+    </button>
+    <button class="tab" role="tab" id="tab-builder" aria-controls="panel-builder" aria-selected="false">
+      <span class="tn">06</span> Build a line
     </button>
   </div>
 
@@ -2183,6 +2266,63 @@
 
   </div><!-- /panel-metro -->
 
+  <!-- ============ PANEL 6: BUILD A LINE (track builder) ============
+       The tool buttons are BUILT FROM THE `BUILDER_TOOLS` registry; the board
+       is drawn by the TRACK BUILDER script. Only the frame lives here. -->
+  <div class="panel-tab" id="panel-builder" role="tabpanel" aria-labelledby="tab-builder">
+
+    <section style="margin-top:34px">
+      <div class="sec-head">
+        <span class="sec-num">A</span>
+        <h3>Build a line, then see who has to drive it</h3>
+      </div>
+      <p class="sec-note">
+        Lay track across the valley, hop the river, tunnel through the peaks, then drop in a train.
+        Cross a road <b>at grade</b> and somebody has to ride up front to watch for cars and cows.
+        Keep the line <b>sealed</b> and it can run with nobody aboard. New here? Press
+        <b>Sample line</b>, then lift its four road crossings with the Bridge or Tunnel tool.
+      </p>
+
+      <div class="bld-bar" id="bld-tools" role="toolbar" aria-label="Track tools"></div>
+
+      <div class="bld-opts">
+        <label class="bld-size">Board size
+          <input type="range" id="bld-size" min="8" max="28" step="2" value="16" aria-describedby="bld-size-out">
+          <output id="bld-size-out" for="bld-size">16 × 10</output>
+        </label>
+        <button class="bld-btn" id="bld-sample" type="button">Sample line</button>
+        <button class="bld-btn" id="bld-clear" type="button">Clear track</button>
+      </div>
+
+      <div class="bld-stage">
+        <canvas id="bld-canvas" tabindex="0" role="application"
+          aria-label="Track builder board"
+          aria-describedby="bld-keys"></canvas>
+      </div>
+      <p class="sr-only" id="bld-keys">Arrow keys move the cursor. Enter or Space uses the current tool and joins the piece to the one before it. Escape lifts the pen. Number keys 1 to 7 pick a tool.</p>
+      <p class="bld-hint" id="bld-hint"></p>
+      <p class="sr-only" id="bld-live" aria-live="polite"></p>
+
+      <div class="bld-out">
+        <div class="bld-verdict" id="bld-verdict" aria-live="polite">
+          <div class="bld-vk">Who rides up front?</div>
+          <div class="bld-vbig" id="bld-vbig">Lay some track</div>
+          <div class="bld-vtext" id="bld-vtext"></div>
+        </div>
+        <div class="bld-stats" id="bld-stats"></div>
+      </div>
+
+      <p class="bld-cap">
+        <span class="tier m">Modeled</span>
+        The rule here is the one behind the <b>Automated guideway</b> row on tab 01, simplified: a line that
+        never meets a road at grade counts as sealed, so it can run at GoA 4. The board assumes track on open
+        ground is fenced and every station on a driverless line gets platform screen doors. Real lines also need
+        the signaling, the safety approvals and, in the US, the labor agreements covered on tab 01.
+      </p>
+    </section>
+
+  </div><!-- /panel-builder -->
+
   <!-- METHOD -->
   <div class="method">
     <h3>Confidence &amp; sources</h3>
@@ -2506,6 +2646,66 @@
     {row:'amtrak',   kind:'loco',    crew:true},
     {row:'freight',  kind:'freight', crew:true}
   ];
+  // ---------- TRACK BUILDER (tab 06) data ----------
+  // TOOLS REGISTRY: the single source for the builder's tool buttons, their
+  // keyboard shortcuts and their hints. TO ADD A TOOL: add one entry here and
+  // teach the TRACK BUILDER script's useTool() what it does.
+  //   id    key used by the script ('track', 'bridge', 'tunnel' and 'station'
+  //         are also the kinds of piece a cell can hold)
+  //   label button text          key   number-key shortcut on the board
+  //   icon  8 strings of 8 pixels, letters from BUILDER_ICON_INK ('.' = clear)
+  //   tip   hint shown under the board while the tool is picked
+  var BUILDER_TOOLS = [
+    {id:'track', label:'Track', key:'1',
+     icon:['........','.t..t..t','rrrrrrrr','.t..t..t','.t..t..t','rrrrrrrr','.t..t..t','........'],
+     tip:'<b>Track:</b> drag to lay it. It bridges rivers and tunnels through peaks by itself. Across a road it makes a <b>level crossing</b>.'},
+    {id:'bridge', label:'Bridge', key:'2',
+     icon:['rrrrrrrr','dddddddd','d.d..d.d','d......d','d......d','dwwwwwwd','wwwwwwww','wwwwwwww'],
+     tip:'<b>Bridge:</b> lift track over a road, the river or open ground. Drag over a crossing to clear it.'},
+    {id:'tunnel', label:'Tunnel', key:'3',
+     icon:['...gs...','..gggg..','.gggggg.','.gkkkkg.','ggkkkkgg','ggkkkkgg','ggkkkkgg','rrrrrrrr'],
+     tip:'<b>Tunnel:</b> send track underground, under a road, the river or a mountain.'},
+    {id:'station', label:'Station', key:'4',
+     icon:['aaaaaaaa','.a....a.','.a.pp.a.','.a.pp.a.','pppppppp','rrrrrrrr','.t..t..t','rrrrrrrr'],
+     tip:'<b>Station:</b> riders gather here and hop on when a train stops.'},
+    {id:'move', label:'Move', key:'5',
+     icon:['...mm...','..mmmm..','m..mm..m','mmmmmmmm','mmmmmmmm','m..mm..m','..mmmm..','...mm...'],
+     tip:'<b>Move:</b> pick up a piece of track and drop it somewhere else.'},
+    {id:'erase', label:'Erase', key:'6',
+     icon:['........','....eee.','...eeee.','..eeee..','.xxee...','.xxx....','..x.....','........'],
+     tip:'<b>Erase:</b> drag over track to pull it up. Any train on it goes back to the depot.'},
+    {id:'train', label:'Add train', key:'7',
+     icon:['........','bbbbbbc.','bxbxbbcc','bbbbbbcc','ssssssss','bbbbbbbb','.k.k..k.','........'],
+     tip:'<b>Add train:</b> tap your track to add a train. Tap a train to send it home.'}
+  ];
+  // Paint for the tool icons above (fixed, so they read on light and dark themes).
+  var BUILDER_ICON_INK = {r:'#7a8494',t:'#8a5a3b',d:'#b07a4a',w:'#4aa3df',g:'#5fae57',s:'#f2f2f2',
+    k:'#2a2e35',a:'#c94f3d',p:'#f4b740',m:'#5b8dd9',e:'#f28fb0',x:'#cfe0f5',b:'#c94f3d',c:'#f4b740'};
+
+  // TERRAIN REGISTRY: what each kind of ground allows. `plain` is what the
+  // Track tool builds there (water gets a bridge, a mountain gets a tunnel);
+  // `no` lists piece kinds that can't sit there, and `why` is the hint shown
+  // when someone tries. Track at grade on a road is a level crossing.
+  var BUILDER_TERRAIN = {
+    grass:      {label:'meadow',      plain:'track',  no:[]},
+    road:       {label:'road',        plain:'track',  no:['station'], why:'A station can’t sit in the middle of the road. Try the meadow next to it.'},
+    river:      {label:'river',       plain:'bridge', no:['track','station'], why:'Trains don’t swim. The river takes a bridge or a tunnel.'},
+    roadbridge: {label:'road bridge', plain:'bridge', no:['track','station'], why:'That’s the road bridge. Fly over it with a bridge or dive under with a tunnel.'},
+    hill:       {label:'mountain',    plain:'tunnel', no:['track','bridge','station'], why:'Too steep for that. Mountains take a tunnel.'}
+  };
+
+  // Each new train gets the next name, so the board can say hello.
+  var BUILDER_TRAIN_NAMES = ['Daisy','Pip','Clementine','Rusty','Biscuit','Zephyr','Marigold','Sprocket','Juniper','Pickle'];
+
+  // Readout copy. {n} = trains, {a} = driverless trains, {x} = how often the
+  // crewed lines cross a road at grade ("once", "twice", "3 times").
+  var BUILDER_COPY = {
+    empty:  {cls:'',     big:'Lay some track', text:'Pick <b>Track</b> and drag across the board, or press <b>Sample line</b> for a ready-made loop.'},
+    noTrain:{cls:'',     big:'Add a train',    text:'Pick <b>Add train</b> and tap your track, then see who has to climb into the cab.'},
+    auto:   {cls:'ok',   big:'Nobody aboard · GoA 4', text:'Your line never meets a road at grade, so nothing can wander onto the rails. Like Honolulu’s Skyline or an airport people mover, it can run itself.'},
+    crew:   {cls:'crew', big:'Driver required · GoA 1', text:'Your line crosses a road at grade <b>{x}</b>. A car or a curious cow can end up on the rails there, so someone rides up front to watch. Lift each crossing with a <b>Bridge</b> or sink it in a <b>Tunnel</b>, and the driver gets the day off.'},
+    mix:    {cls:'mix',  big:'{a} of {n} trains driverless', text:'Trains on sealed track run with nobody aboard. The lines that cross a road at grade (<b>{x}</b> in all) still need someone in the cab.'}
+  };
   // ============================================================
   // END OF DATA
   // ============================================================
@@ -2568,7 +2768,8 @@
       goa: document.getElementById('panel-goa'),
       world: document.getElementById('panel-world'),
       pie: document.getElementById('panel-pie'),
-      metro: document.getElementById('panel-metro')
+      metro: document.getElementById('panel-metro'),
+      builder: document.getElementById('panel-builder')
     };
     function select(name){
       tabs.forEach(function(t){
@@ -2585,6 +2786,7 @@
       if(name==='paradox'){ runFills(); }
       if(name==='pie'){ renderPies(); }
       if(name==='metro'){ runMetroBars(); }
+      if(name==='builder' && window.__builderShow){ window.__builderShow(); }
     }
     tabs.forEach(function(t){
       t.addEventListener('click', function(){
@@ -3366,6 +3568,1129 @@
       });
       boardIO.observe(svg);
     } else { start(); }
+  })();
+  // ---------- TRACK BUILDER (tab 06) ----------
+  // A little valley on a canvas grid. People lay track, bridges, tunnels and
+  // stations, then add trains. Each train asks one question of the line it
+  // runs on: does it ever cross a road at grade? If yes, it carries a driver
+  // (lit amber cab, GoA 1); if no, the cab goes dark (GoA 4). That is the
+  // Automated guideway row's "sealed system" rule from tab 01, made playable.
+  //
+  // Layout of this script:
+  //   tuning constants · world generation (seeded per board size, so a size
+  //   always gives the same valley) · track model (cells + link bitmasks) ·
+  //   lines and the GoA verdict · critters (cars, cows, ducks, clouds) ·
+  //   trains · drawing (two cached layers + one live frame) · input (pointer,
+  //   keyboard) · readout · start/stop.
+  //
+  // Everything is drawn in "cell units": the canvas transform scales one grid
+  // cell to 1.0, so sizes below are fractions of a cell, not pixels.
+  (function(){
+    var canvas = document.getElementById('bld-canvas');
+    var panel = document.getElementById('panel-builder');
+    if(!canvas || !panel) return;
+
+    // ── tuning constants ─────────────────────────────────────────────────────
+    var ROWS_PER_COL = 0.6;       // board shape: rows = cols × this (16 cols → 10 rows)
+    var MIN_ROWS = 6;             // smallest board still fits a loop round the edge
+    var PHONE_COLS = 12;          // starting board width on narrow screens, so cells stay finger-sized
+    var PHONE_MAX_PX = 560;       // "narrow screen" means the board is narrower than this
+    var TRAIN_SPEED = 1.5;        // cells per second on open track
+    var CROSSING_SLOW = 0.55;     // speed multiplier while rolling over a level crossing
+    var STATION_DWELL_S = 1.4;    // seconds a train waits at a station
+    var BLOCKED_REVERSE_S = 2.5;  // a train stuck behind another this long turns back
+    var MAX_TRAINS = 8;           // more than this gets crowded on a small board
+    var CAR_SPEED = 1.1;          // cells per second
+    var CAR_GAP = 0.8;            // cars keep this far apart, in cells
+    var COW_SPEED = 0.45;         // cells per second; spooked cows go 3× faster
+    var DUCK_SPEED = 0.25;        // cells per second
+    var CLOUD_SPEED = 0.18;       // cells per second
+    var BUBBLE_S = 1.7;           // seconds a speech bubble stays up
+    var RIDER_EVERY_S = 3;        // a station gains one waiting rider this often
+    var MAX_WAITING = 6;          // riders a platform can hold
+    var MSG_S = 3.5;              // seconds an action message replaces the tool hint
+    var MAX_DT = 0.05;            // frame-time cap, so a background tab doesn't teleport trains
+    var DAY_LENGTH_S = 75;        // seconds for one full day and night; shorter feels frantic
+    var NIGHT_DARK = 0.55;        // how dark midnight gets (0 to 1); above ~0.7 the track gets hard to read
+    var NIGHT_STARTS = 0.45;      // share of the cycle that stays full daylight before dusk begins
+    var FIREFLY_COUNT = 22;       // fireflies at night on a 16-wide board (scales with width)
+    var FIREFLY_SPEED = 0.2;      // cells per second they drift
+    var BALLOON_SPEED = 0.12;     // cells per second the hot air balloon drifts
+    var CONFETTI_N = 70;          // pieces in the burst when a line goes fully driverless
+    var CONFETTI_S = 2.6;         // seconds the confetti lasts
+    var GRAVITY = 3.2;            // cells per second², pulls the confetti down
+
+    // The valley's toy-box palette. Fixed in every theme on purpose (see CSS);
+    // only the trains read theme variables.
+    var INK = {
+      grass:'#6dbb5f', grass2:'#5fae57', river:'#4aa3df', ripple:'#8fd0f5', bank:'#d9c38a',
+      road:'#6b6f78', curb:'#8a8f98', dash:'#f4e27a', rock:'#8d8a7e', rock2:'#6f6c62', snow:'#f5f7fa',
+      pine:'#2f7d4a', pine2:'#3f9a5c', trunk:'#6b4226', wall:'#f2e6cf', roof:'#c94f3d', glass:'#cfe0f5',
+      tie:'#8a5a3b', rail:'#e3e6ea', railShade:'#7d838c', deck:'#b07a4a', deckEdge:'#6b4226', pier:'#9aa0ab',
+      portal:'#1d2025', stone:'#a7a294', platform:'#e8e2d0', canopy:'#c94f3d', plank:'#b8a07a',
+      amber:'#f4b740', red:'#e8554e', green:'#34d17a', cab:'#101216', wheel:'#2a2e35', cloud:'#ffffff',
+      cow:'#fbfbf7', spot:'#2a2e35', duck:'#f7d046', beak:'#f08a24', bubble:'#ffffff', bubbleInk:'#16181c'
+    };
+    var CAR_COLORS = ['#e8554e','#5b8dd9','#f4b740','#9b6dd6','#f28fb0','#34d17a'];
+
+    // Directions as link bits. A cell's links are N|E|S|W flags.
+    var N = 1, E = 2, S = 4, W = 8;
+    var DIRS = [{b:N,dr:-1,dc:0},{b:E,dr:0,dc:1},{b:S,dr:1,dc:0},{b:W,dr:0,dc:-1}];
+    var EDGE = {}; EDGE[N]=[0.5,0]; EDGE[E]=[1,0.5]; EDGE[S]=[0.5,1]; EDGE[W]=[0,0.5];
+    function opp(d){ return d===N?S : d===S?N : d===E?W : E; }
+    function dirOf(d){ for(var i=0;i<4;i++) if(DIRS[i].b===d) return DIRS[i]; return null; }
+    function bits(L){ var n=0; for(var i=0;i<4;i++) if(L & DIRS[i].b) n++; return n; }
+
+    // ── state ────────────────────────────────────────────────────────────────
+    var cols = 16, rows = 10;
+    var terrain = [], deco = [], grid = [], lineOf = [], lines = [];
+    var roadX = 0, roadY = 0;
+    var trains = [], cars = [], cows = [], ducks = [], clouds = [], bubbles = [];
+    var fireflies = [], confetti = [], balloon = null, dayClock = 0;
+    var tool = 'track', riders = 0, trainSerial = 0, riderClock = 0;
+    var cursor = {r:0, c:0}, kbLast = null, picked = null, ghost = null, stroke = null;
+    var msgTimer = null, statsClock = 0, lastStats = '';
+    var ctx = canvas.getContext('2d');
+    var groundLayer = document.createElement('canvas'), bridgeLayer = document.createElement('canvas');
+    var cssW = 0, dpr = 1, inited = false, running = false, lastT = 0, focused = false;
+    var trainInk = {};
+
+    // Seeded random numbers (mulberry32), so a board size always grows the same valley.
+    function rng(seed){ return function(){ seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+    // Stable per-cell noise for grass speckles and ripples (same every redraw).
+    function hash(r,c,k){ var h = (r*374761393 + c*668265263 + k*2147483647) | 0; h = (h ^ (h >>> 13)) * 1274126177 | 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
+    function inB(r,c){ return r>=0 && c>=0 && r<rows && c<cols; }
+    function onLoopRing(r,c){ return (r===1 || r===rows-2) && c>=1 && c<=cols-2 || (c===1 || c===cols-2) && r>=1 && r<=rows-2; }
+
+    // ── world generation ─────────────────────────────────────────────────────
+    function makeWorld(){
+      var rand = rng(cols*7919 + 17), r, c;
+      terrain = []; deco = [];
+      for(r=0;r<rows;r++){ terrain.push([]); deco.push([]); for(c=0;c<cols;c++){ terrain[r].push('grass'); deco[r].push(null); } }
+      // A river wanders down the right-middle of the valley. When it steps
+      // sideways, the cell beside it fills too, so the water never breaks.
+      var lo = Math.round(cols*0.5), hi = cols-3, x = Math.min(hi, Math.max(lo, Math.round(cols*0.62)));
+      for(r=0;r<rows;r++){
+        terrain[r][x] = 'river';
+        var roll = rand(), nx = x + (roll<0.3 ? -1 : roll>0.7 ? 1 : 0);
+        nx = Math.min(hi, Math.max(lo, nx));
+        if(nx!==x) terrain[r][nx] = 'river';
+        x = nx;
+      }
+      // Two roads: one across, one down. The across road bridges the river.
+      roadY = Math.round(rows*0.58); roadX = Math.round(cols*0.24);
+      for(c=0;c<cols;c++) terrain[roadY][c] = terrain[roadY][c]==='river' ? 'roadbridge' : 'road';
+      for(r=0;r<rows;r++) if(terrain[r][roadX]==='grass') terrain[r][roadX] = 'road';
+      // Snowy peaks in the top-right corner (it is a Colorado valley, after all).
+      var mx = cols*0.86, my = rows*0.16, rx = Math.max(1.6, cols*0.17), ry = Math.max(1.4, rows*0.34);
+      for(r=0;r<rows;r++) for(c=0;c<cols;c++){
+        var dx = (c+0.5-mx)/rx, dy = (r+0.5-my)/ry;
+        if(dx*dx+dy*dy <= 1 && terrain[r][c]==='grass') terrain[r][c] = 'hill';
+      }
+      // A few houses by the crossroads and pines scattered on the meadow, all
+      // kept off the edge ring so the Sample line always has room.
+      var spots = [];
+      for(r=roadY-2;r<=roadY+2;r++) for(c=roadX-2;c<=roadX+2;c++){
+        if(inB(r,c) && terrain[r][c]==='grass' && !onLoopRing(r,c) && r>0 && r<rows-1 && c>0 && c<cols-1) spots.push([r,c]);
+      }
+      var houses = Math.max(2, Math.round(cols/5));
+      while(houses-- > 0 && spots.length){ var s = spots.splice(Math.floor(rand()*spots.length),1)[0]; deco[s[0]][s[1]] = 'house'; }
+      for(r=0;r<rows;r++) for(c=0;c<cols;c++){
+        if(terrain[r][c]==='grass' && !deco[r][c] && !onLoopRing(r,c) && rand()<0.13) deco[r][c] = 'tree';
+      }
+    }
+
+    // ── track model ──────────────────────────────────────────────────────────
+    // grid[r][c] is null or a piece: {k:'track'|'bridge'|'tunnel'|'station', L:link bits, waiting:riders}
+    function emptyGrid(){ var g=[]; for(var r=0;r<rows;r++){ g.push([]); for(var c=0;c<cols;c++) g[r].push(null); } return g; }
+    function isCrossing(r,c){ var p = inB(r,c) && grid[r][c]; return !!p && p.k==='track' && terrain[r][c]==='road'; }
+    // What a tool may build on a cell: returns the piece kind, or a string
+    // starting with "!" that explains why not.
+    function kindFor(t, r, c){
+      if(deco[r][c]==='house') return '!Somebody lives there! Build around the house.';
+      var T = BUILDER_TERRAIN[terrain[r][c]];
+      var k = t==='track' ? T.plain : t;
+      if(T.no.indexOf(k)!==-1) return '!' + T.why;
+      return k;
+    }
+    function link(r1,c1,r2,c2){
+      var a = grid[r1][c1], b = inB(r2,c2) && grid[r2][c2];
+      if(!a || !b) return;
+      for(var i=0;i<4;i++) if(r1+DIRS[i].dr===r2 && c1+DIRS[i].dc===c2){ a.L |= DIRS[i].b; b.L |= opp(DIRS[i].b); }
+    }
+    // Join a piece to neighbours that are loose ends, so a tap next to the end
+    // of a line extends it and a tap in a gap closes a loop.
+    function linkLooseEnds(r,c){
+      var p = grid[r][c]; if(!p) return;
+      for(var i=0;i<4 && bits(p.L)<2;i++){
+        var d = DIRS[i], nr = r+d.dr, nc = c+d.dc, q = inB(nr,nc) && grid[nr][nc];
+        if(q && !(p.L & d.b) && bits(q.L)<=1) link(r,c,nr,nc);
+      }
+    }
+    function removePiece(r,c){
+      var p = grid[r][c]; if(!p) return null;
+      for(var i=0;i<4;i++){ var d=DIRS[i], nr=r+d.dr, nc=c+d.dc; if(inB(nr,nc) && grid[nr][nc]) grid[nr][nc].L &= ~opp(d.b); }
+      grid[r][c] = null;
+      trains = trains.filter(function(t){ return !(t.r===r && t.c===c); });
+      return p;
+    }
+    // Places or upgrades one piece. Returns true if the cell holds track afterwards.
+    function build(t, r, c){
+      var k = kindFor(t, r, c);
+      if(k.charAt(0)==='!'){ say(k.slice(1), r, c); return false; }
+      var p = grid[r][c], wasCrossing = isCrossing(r,c);
+      if(!p){ grid[r][c] = {k:k, L:0, waiting:0}; if(deco[r][c]==='tree') deco[r][c] = null; }
+      else if(t!=='track' && p.k!==k){
+        p.k = k; p.waiting = 0;
+        if(wasCrossing) say(k==='bridge' ? 'Up and over! That level crossing is gone.' : 'Down and under! That level crossing is gone.', r, c);
+      }
+      if(!wasCrossing && isCrossing(r,c)) say('Level crossing: cars and cows can cross here, so trains on this line need a driver.', r, c);
+      return true;
+    }
+
+    // ── lines and the GoA verdict ────────────────────────────────────────────
+    // A "line" is every piece reachable along links. A train's line decides its crew.
+    function computeLines(){
+      lineOf = emptyGrid(); lines = [];
+      for(var r=0;r<rows;r++) for(var c=0;c<cols;c++){
+        if(!grid[r][c] || lineOf[r][c]!==null) continue;
+        var id = lines.length, line = {crossings:0, cells:0}, stack = [[r,c]];
+        lineOf[r][c] = id;
+        while(stack.length){
+          var cur = stack.pop(), p = grid[cur[0]][cur[1]];
+          line.cells++; if(isCrossing(cur[0],cur[1])) line.crossings++;
+          for(var i=0;i<4;i++){
+            var d = DIRS[i], nr = cur[0]+d.dr, nc = cur[1]+d.dc;
+            if((p.L & d.b) && inB(nr,nc) && grid[nr][nc] && lineOf[nr][nc]===null){ lineOf[nr][nc] = id; stack.push([nr,nc]); }
+          }
+        }
+        lines.push(line);
+      }
+      // A train notices when its line changes. If a line just lost its last
+      // level crossing, the whole valley celebrates once (one burst per line).
+      var cheered = {};
+      trains.forEach(function(t){
+        var id = lineOf[t.r][t.c], crew = lines[id].crossings > 0;
+        if(t.crew!==undefined && t.crew!==crew){
+          if(crew) bubble(t.x, t.y, 'Driver needed!');
+          else if(!cheered[id]){ cheered[id] = true; celebrate(t.x, t.y); }
+        }
+        t.crew = crew;
+      });
+    }
+    function lineIsSealed(r,c){ var id = lineOf[r] && lineOf[r][c]; return id!==null && id!==undefined && lines[id] && lines[id].crossings===0; }
+
+    // Called after every change to the track: re-derive lines, settle the
+    // critters, repaint the cached layers and the readout.
+    function changed(){
+      computeLines();
+      cows.forEach(function(cow){ if(!cowCanStand(cow.tr, cow.tc)) rehomeCow(cow); });
+      paintLayers();
+      readout();
+      if(!running) frame(0);
+    }
+
+    // ── critters ─────────────────────────────────────────────────────────────
+    function randomCell(test){
+      var spots = [];
+      for(var r=0;r<rows;r++) for(var c=0;c<cols;c++) if(test(r,c)) spots.push([r,c]);
+      return spots.length ? spots[Math.floor(Math.random()*spots.length)] : null;
+    }
+    // Cows graze the meadow and amble along roads. Track on open ground is
+    // fenced, so the only way onto the rails is a level crossing.
+    function cowCanStand(r,c){
+      if(!inB(r,c) || deco[r][c]==='house') return false;
+      var t = terrain[r][c], p = grid[r][c];
+      if(t!=='grass' && t!=='road') return false;
+      return !p || p.k==='bridge' || p.k==='tunnel' || isCrossing(r,c);
+    }
+    function rehomeCow(cow){
+      var s = randomCell(function(r,c){ return cowCanStand(r,c) && !isCrossing(r,c); });
+      if(!s) return;
+      cow.tr = s[0]; cow.tc = s[1]; cow.x = s[1]+0.5; cow.y = s[0]+0.5; cow.wait = 1;
+    }
+    function spawnCritters(){
+      var i, s;
+      cows = []; ducks = []; cars = []; clouds = [];
+      for(i=0;i<Math.max(2, Math.round(cols/5));i++){
+        s = randomCell(function(r,c){ return terrain[r][c]==='grass' && cowCanStand(r,c); });
+        if(s) cows.push({tr:s[0], tc:s[1], x:s[1]+0.5, y:s[0]+0.5, wait:Math.random()*3, fast:1, face:1});
+      }
+      for(i=0;i<Math.max(1, Math.round(rows/4));i++){
+        s = randomCell(function(r,c){ return terrain[r][c]==='river'; });
+        if(s) ducks.push({tr:s[0], tc:s[1], x:s[1]+0.5, y:s[0]+0.5, wait:Math.random()*2, face:1, bob:Math.random()*6});
+      }
+      var perRoadX = Math.max(1, Math.round(rows/5)), perRoadY = Math.max(1, Math.round(cols/6));
+      for(i=0;i<perRoadY;i++) cars.push({axis:'h', pos:(i+0.5)*cols/perRoadY, dir:i%2?-1:1, color:CAR_COLORS[i%CAR_COLORS.length]});
+      for(i=0;i<perRoadX;i++) cars.push({axis:'v', pos:(i+0.3)*rows/perRoadX, dir:i%2?1:-1, color:CAR_COLORS[(i+3)%CAR_COLORS.length]});
+      for(i=0;i<2+Math.floor(cols/10);i++) clouds.push({x:Math.random()*cols, y:Math.random()*rows*0.8, w:1.2+Math.random()*1.4});
+      fireflies = []; confetti = [];
+      for(i=0;i<Math.round(FIREFLY_COUNT*cols/16);i++) fireflies.push({x:Math.random()*cols, y:Math.random()*rows, tw:Math.random()*6, a:Math.random()*6});
+      balloon = {x:Math.random()*cols*0.6, y:rows*0.35, phase:Math.random()*6};
+    }
+    // Confetti and a cheer. Skipped under reduced motion; the verdict box
+    // still says the line is driverless.
+    function celebrate(x, y){
+      if(reduce) return;
+      var hues = ['#e8554e','#f4b740','#34d17a','#5b8dd9','#9b6dd6','#f28fb0','#ffffff'];
+      for(var i=0;i<CONFETTI_N;i++){
+        var a = Math.random()*Math.PI*2, v = 1.5 + Math.random()*3;
+        confetti.push({x:x, y:y, vx:Math.cos(a)*v, vy:Math.sin(a)*v - 2.5, spin:Math.random()*6, color:hues[i%hues.length], ttl:CONFETTI_S*(0.6+Math.random()*0.4)});
+      }
+      bubble(x, y, 'Day off! Fully driverless!');
+      announce('This line is fully driverless now.');
+    }
+    // How dark it is now, 0 (noon) to NIGHT_DARK (midnight). Under reduced
+    // motion the clock never runs, so it stays daytime.
+    function darkness(){
+      var phase = (dayClock % DAY_LENGTH_S) / DAY_LENGTH_S;
+      var night = 0.5 - 0.5*Math.cos(phase*Math.PI*2);        // 0 at noon, 1 at midnight
+      var k = Math.max(0, Math.min(1, (night - NIGHT_STARTS) / (1 - NIGHT_STARTS)));
+      return NIGHT_DARK * k*k*(3 - 2*k);                       // smoothstep, so dusk eases in
+    }
+    function carCell(car){
+      var i = Math.floor(car.pos);
+      return car.axis==='h' ? [roadY, i] : [i, roadX];
+    }
+    function carAt(r,c){ return cars.some(function(car){ var k = carCell(car); return k[0]===r && k[1]===c; }); }
+    function cowAt(r,c){ return cows.some(function(cow){ return Math.floor(cow.y)===r && Math.floor(cow.x)===c; }); }
+    // Crossing gates drop while a train is on the crossing or right beside it.
+    function gateDown(r,c){
+      return trains.some(function(t){ return Math.abs(t.r-r)+Math.abs(t.c-c) <= 1; });
+    }
+    function moveCars(dt){
+      cars.forEach(function(car){
+        var len = car.axis==='h' ? cols : rows;
+        var ahead = Math.floor(car.pos + car.dir*0.55), here = Math.floor(car.pos), stop = false;
+        if(ahead!==here && ahead>=0 && ahead<len){
+          var rc = car.axis==='h' ? [roadY, ahead] : [ahead, roadX];
+          if(isCrossing(rc[0],rc[1]) && gateDown(rc[0],rc[1])) stop = true;
+        }
+        cars.forEach(function(o){
+          if(o!==car && o.axis===car.axis && o.dir===car.dir){ var gap = (o.pos-car.pos)*car.dir; if(gap>0 && gap<CAR_GAP) stop = true; }
+        });
+        if(!stop) car.pos += car.dir*CAR_SPEED*dt;
+        if(car.pos < -0.6) car.pos = len+0.5;
+        if(car.pos > len+0.6) car.pos = -0.5;
+      });
+    }
+    function wander(list, dt, speed, canStand, lingerOn){
+      list.forEach(function(a){
+        var tx = a.tc+0.5, ty = a.tr+0.5, dx = tx-a.x, dy = ty-a.y, dist = Math.sqrt(dx*dx+dy*dy);
+        if(dist > 0.01){
+          var step = Math.min(dist, speed*(a.fast||1)*dt);
+          a.x += dx/dist*step; a.y += dy/dist*step;
+          if(Math.abs(dx) > 0.01) a.face = dx > 0 ? 1 : -1;
+          return;
+        }
+        a.fast = 1;
+        a.wait -= dt;
+        if(a.wait > 0) return;
+        var opts = DIRS.filter(function(d){ return canStand(a.tr+d.dr, a.tc+d.dc); });
+        if(opts.length){ var d = opts[Math.floor(Math.random()*opts.length)]; a.tr += d.dr; a.tc += d.dc; }
+        a.wait = 1 + Math.random()*3 + (lingerOn && lingerOn(a.tr,a.tc) ? 2 : 0);
+      });
+    }
+    // A tooted-at cow trots off the crossing, protesting.
+    function spook(r,c){
+      cows.forEach(function(cow){
+        if(Math.floor(cow.y)!==r || Math.floor(cow.x)!==c) return;
+        var opts = DIRS.filter(function(d){ return cowCanStand(r+d.dr, c+d.dc) && !isCrossing(r+d.dr, c+d.dc); });
+        if(!opts.length) opts = DIRS.filter(function(d){ return cowCanStand(r+d.dr, c+d.dc); });
+        if(!opts.length) return;
+        var d = opts[Math.floor(Math.random()*opts.length)];
+        cow.tr = r+d.dr; cow.tc = c+d.dc; cow.fast = 3; cow.wait = 2;
+        bubble(cow.x, cow.y, 'MOO!');
+      });
+    }
+
+    // ── trains ───────────────────────────────────────────────────────────────
+    // A train runs cell to cell. Inside a cell it follows a curve from the
+    // edge it came in by, past the cell's centre, to the edge it leaves by
+    // (a quadratic Bezier with the centre as control point: a straight line
+    // for straight track, a smooth bend for a corner, and a there-and-back
+    // at a dead end, where it reverses).
+    function path(from, to){
+      var p0 = from ? EDGE[from] : [0.5,0.5], p2 = to ? EDGE[to] : [0.5,0.5];
+      var len = (!from && !to) ? 0 : (!from || !to) ? 0.5 : from===to ? 1 : from===opp(to) ? 1 : 0.785;
+      return {p0:p0, p2:p2, len:len};
+    }
+    function at(pa, t){
+      var u = 1-t, cx = 0.5, cy = 0.5;
+      return [u*u*pa.p0[0] + 2*u*t*cx + t*t*pa.p2[0], u*u*pa.p0[1] + 2*u*t*cy + t*t*pa.p2[1]];
+    }
+    function heading(pa, t, fallback){
+      var u = 1-t, dx = 2*u*(0.5-pa.p0[0]) + 2*t*(pa.p2[0]-0.5), dy = 2*u*(0.5-pa.p0[1]) + 2*t*(pa.p2[1]-0.5);
+      return (Math.abs(dx)+Math.abs(dy) < 1e-4) ? fallback : Math.atan2(dy, dx);
+    }
+    // Which way out of a cell: straight on if it can, otherwise the train
+    // takes turns at junctions (trains here like to explore). A dead end
+    // sends it back the way it came.
+    function exitFor(t, p, from){
+      var opts = [];
+      if(from && (p.L & opp(from))) opts.push(opp(from));
+      DIRS.forEach(function(d){ if((p.L & d.b) && d.b!==from && opts.indexOf(d.b)===-1) opts.push(d.b); });
+      if(!opts.length) return (from && (p.L & from)) ? from : null;
+      if(opts.length===1) return opts[0];
+      t.turn = (t.turn+1) % opts.length;
+      return opts[t.turn];
+    }
+    function trainAt(r,c,self){ return trains.some(function(t){ return t!==self && t.r===r && t.c===c; }); }
+    function addTrain(r,c){
+      if(trains.length >= MAX_TRAINS){ say('The depot is out of trains. Send one home to add another.', r, c); return; }
+      var name = BUILDER_TRAIN_NAMES[trainSerial++ % BUILDER_TRAIN_NAMES.length];
+      var t = {r:r, c:c, from:null, to:null, t:0, wait:0, dwell:0, dwelled:false, turn:0, name:name, x:c+0.5, y:r+0.5, ang:0, tooted:false};
+      t.to = exitFor(t, grid[r][c], null);
+      trains.push(t);
+      bubble(t.x, t.y, 'Hi, I’m '+name+'!');
+      announce(name+' joined the line.');
+    }
+    function moveTrains(dt){
+      trains.forEach(function(t){
+        var p = grid[t.r][t.c];
+        if(!p) return;
+        // The track under it changed: restart from the cell's centre.
+        if((t.to && !(p.L & t.to)) || (t.from && !(p.L & t.from))){ t.from = null; t.t = 0; t.to = exitFor(t, p, null); }
+        if(!t.to){ t.to = exitFor(t, p, t.from); if(!t.to) return; }
+        if(t.dwell > 0){ t.dwell -= dt; return; }
+        var pa = path(t.from, t.to);
+        if(!pa.len) return;
+        var speed = TRAIN_SPEED * (isCrossing(t.r,t.c) ? CROSSING_SLOW : 1);
+        t.t += speed*dt/pa.len;
+        if(p.k==='station' && !t.dwelled && t.t >= 0.5){
+          t.t = 0.5; t.dwell = STATION_DWELL_S; t.dwelled = true;
+          if(p.waiting > 0){ riders += p.waiting; bubble(t.c+0.5, t.r+0.5, '+'+p.waiting+(p.waiting===1?' rider':' riders')); p.waiting = 0; }
+          return;
+        }
+        if(t.t < 1) return;
+        var d = dirOf(t.to), nr = t.r+d.dr, nc = t.c+d.dc, q = inB(nr,nc) && grid[nr][nc];
+        if(!q || !(q.L & opp(t.to))){ t.t = 1; t.to = null; return; }
+        var critter = isCrossing(nr,nc) && (cowAt(nr,nc) || carAt(nr,nc));
+        if(trainAt(nr,nc,t) || critter){
+          t.t = 1; t.wait += dt;
+          if(critter && !t.tooted){ t.tooted = true; bubble(t.x, t.y, 'TOOT!'); spook(nr,nc); }
+          if(t.wait > BLOCKED_REVERSE_S){ t.from = t.to; t.to = exitFor(t, p, t.from); t.t = 0; t.wait = 0; t.tooted = false; }
+          return;
+        }
+        t.r = nr; t.c = nc; t.from = opp(t.to); t.t -= 1; t.wait = 0; t.dwelled = false; t.tooted = false;
+        t.to = exitFor(t, q, t.from);
+      });
+      trains.forEach(placeTrain);
+    }
+    function placeTrain(t){
+      var pa = path(t.from, t.to), pt = at(pa, Math.min(1, t.t));
+      t.x = t.c + pt[0]; t.y = t.r + pt[1];
+      t.ang = heading(pa, Math.min(0.999, Math.max(0.001, t.t)), t.ang);
+    }
+
+    // ── speech bubbles and messages ──────────────────────────────────────────
+    function bubble(x, y, text){ if(!reduce) bubbles.push({x:x, y:y, text:text, ttl:BUBBLE_S}); }
+    function announce(text){ var live = document.getElementById('bld-live'); if(live) live.textContent = text; }
+    // An action message: shown in the hint line for a few seconds, and read out.
+    function say(text, r, c){
+      var hint = document.getElementById('bld-hint');
+      if(hint){ hint.textContent = text; clearTimeout(msgTimer); msgTimer = setTimeout(showTip, MSG_S*1000); }
+      announce(text);
+    }
+    function showTip(){
+      var hint = document.getElementById('bld-hint'), T = toolById(tool);
+      if(hint && T) hint.innerHTML = T.tip;
+    }
+    function toolById(id){ for(var i=0;i<BUILDER_TOOLS.length;i++) if(BUILDER_TOOLS[i].id===id) return BUILDER_TOOLS[i]; return null; }
+
+    // ── drawing helpers (cell units) ─────────────────────────────────────────
+    function box(g, x, y, w, h, color){ g.fillStyle = color; g.fillRect(x, y, w, h); }
+    // The curves a piece's track follows: one bend for two links, spokes from
+    // the centre for a dead end or a junction, a short stub for a loose piece.
+    function piecePaths(p){
+      var on = DIRS.filter(function(d){ return p.L & d.b; }).map(function(d){ return d.b; });
+      if(on.length===2) return [path(on[0], on[1])];
+      if(on.length===0) return [{p0:[0.22,0.5], p2:[0.78,0.5], len:0.56}];
+      return on.map(function(d){ return path(null, d); });
+    }
+    function sample(pa, n){
+      var pts = [];
+      for(var i=0;i<=n;i++){
+        var t = i/n, p = at(pa, t), a = heading(pa, Math.min(0.999, Math.max(0.001, t)), 0);
+        pts.push({x:p[0], y:p[1], a:a});
+      }
+      return pts;
+    }
+    function strokeAlong(g, pts, ox, oy, off, width, color, dash){
+      g.beginPath();
+      pts.forEach(function(p, i){
+        var x = ox + p.x - Math.sin(p.a)*off, y = oy + p.y + Math.cos(p.a)*off;
+        if(i) g.lineTo(x, y); else g.moveTo(x, y);
+      });
+      g.lineWidth = width; g.strokeStyle = color; g.setLineDash(dash || []); g.stroke(); g.setLineDash([]);
+    }
+    function drawRails(g, p, r, c, faint){
+      piecePaths(p).forEach(function(pa){
+        var pts = sample(pa, 8);
+        if(faint){ strokeAlong(g, pts, c, r, 0, 0.09, 'rgba(22,24,28,.38)', [0.12,0.1]); return; }
+        var ties = sample(pa, Math.max(2, Math.round(pa.len*4)));
+        ties.forEach(function(q){
+          var nx = -Math.sin(q.a)*0.29, ny = Math.cos(q.a)*0.29;
+          g.beginPath(); g.moveTo(c+q.x-nx, r+q.y-ny); g.lineTo(c+q.x+nx, r+q.y+ny);
+          g.lineWidth = 0.1; g.strokeStyle = INK.tie; g.stroke();
+        });
+        [-0.16, 0.16].forEach(function(off){
+          strokeAlong(g, pts, c+0.02, r+0.03, off, 0.07, INK.railShade);
+          strokeAlong(g, pts, c, r, off, 0.06, INK.rail);
+        });
+      });
+      // Buffer stop at a dead end, so a loose end reads as finished on purpose.
+      if(bits(p.L)===1){
+        var d = DIRS.filter(function(x){ return p.L & x.b; })[0];
+        var vx = -d.dc, vy = -d.dr;   // points away from the open side
+        g.save(); g.translate(c+0.5+vx*0.12, r+0.5+vy*0.12); g.rotate(Math.atan2(vy, vx)+Math.PI/2);
+        box(g, -0.24, -0.05, 0.48, 0.1, INK.red); box(g, -0.24, -0.05, 0.1, 0.1, INK.snow); box(g, 0.14, -0.05, 0.1, 0.1, INK.snow);
+        g.restore();
+      }
+    }
+
+    // ── cached layer 1: the ground (terrain, decorations, track at grade) ───
+    function paintGround(g){
+      var r, c;
+      for(r=0;r<rows;r++) for(c=0;c<cols;c++){
+        var t = terrain[r][c];
+        box(g, c, r, 1.01, 1.01, INK.grass);
+        for(var k=0;k<4;k++){ var hx = hash(r,c,k), hy = hash(r,c,k+9); box(g, c+hx*0.85, r+hy*0.85, 0.12, 0.12, INK.grass2); }
+        if(hash(r,c,30) < 0.22) box(g, c+hash(r,c,31)*0.8, r+hash(r,c,32)*0.8, 0.1, 0.1, ['#ffffff','#f4b740','#f28fb0'][Math.floor(hash(r,c,33)*3)]);
+        if(t==='river' || t==='roadbridge'){
+          box(g, c, r, 1.01, 1.01, INK.river);
+          for(k=0;k<3;k++) box(g, c+hash(r,c,k+40)*0.7, r+hash(r,c,k+50)*0.85, 0.25, 0.07, INK.ripple);
+          DIRS.forEach(function(d){
+            var nr = r+d.dr, nc = c+d.dc;
+            if(inB(nr,nc) && terrain[nr][nc]!=='river' && terrain[nr][nc]!=='roadbridge'){
+              if(d.b===N) box(g, c, r, 1, 0.08, INK.bank); if(d.b===S) box(g, c, r+0.92, 1, 0.08, INK.bank);
+              if(d.b===W) box(g, c, r, 0.08, 1, INK.bank); if(d.b===E) box(g, c+0.92, r, 0.08, 1, INK.bank);
+            }
+          });
+        }
+        if(t==='road' || t==='roadbridge'){
+          var across = r===roadY, down = c===roadX;
+          if(t==='roadbridge'){ box(g, c, r+0.08, 1, 0.84, INK.road); box(g, c, r+0.04, 1, 0.06, INK.pier); box(g, c, r+0.9, 1, 0.06, INK.pier); }
+          else box(g, c, r, 1.01, 1.01, INK.road);
+          if(across && !down) for(k=0;k<2;k++) box(g, c+0.1+k*0.5, r+0.47, 0.28, 0.06, INK.dash);
+          if(down && !across) for(k=0;k<2;k++) box(g, c+0.47, r+0.1+k*0.5, 0.06, 0.28, INK.dash);
+          if(t==='road'){
+            if(!down || across){ if(!(inB(r-1,c) && terrain[r-1][c]==='road')) box(g, c, r, 1, 0.05, INK.curb); if(!(inB(r+1,c) && terrain[r+1][c]==='road')) box(g, c, r+0.95, 1, 0.05, INK.curb); }
+            if(!across || down){ if(!(inB(r,c-1) && terrain[r][c-1]==='road')) box(g, c, r, 0.05, 1, INK.curb); if(!(inB(r,c+1) && terrain[r][c+1]==='road')) box(g, c+0.95, r, 0.05, 1, INK.curb); }
+          }
+        }
+        if(t==='hill'){
+          // A stepped pixel peak with a snow cap; height varies a little per cell.
+          var top = 0.12 + hash(r,c,60)*0.18, steps = 6;
+          for(k=0;k<steps;k++){
+            var y = top + k*(0.9-top)/steps, half = 0.08 + k*0.07, h = (0.9-top)/steps + 0.01;
+            box(g, c+0.5-half, r+y, half, h, INK.rock);
+            box(g, c+0.5, r+y, half, h, INK.rock2);
+            if(k<2) box(g, c+0.5-half, r+y, half*2, h, INK.snow);
+          }
+        }
+        if(deco[r][c]==='tree'){
+          box(g, c+0.36, r+0.78, 0.36, 0.08, 'rgba(0,0,0,.15)');
+          box(g, c+0.46, r+0.66, 0.08, 0.18, INK.trunk);
+          box(g, c+0.26, r+0.48, 0.48, 0.2, INK.pine); box(g, c+0.32, r+0.32, 0.36, 0.18, INK.pine2); box(g, c+0.4, r+0.18, 0.2, 0.16, INK.pine);
+        }
+        if(deco[r][c]==='house'){
+          box(g, c+0.2, r+0.82, 0.66, 0.08, 'rgba(0,0,0,.15)');
+          box(g, c+0.18, r+0.42, 0.64, 0.42, INK.wall);
+          box(g, c+0.12, r+0.3, 0.76, 0.14, INK.roof); box(g, c+0.22, r+0.2, 0.56, 0.12, INK.roof);
+          box(g, c+0.44, r+0.62, 0.14, 0.22, INK.trunk); box(g, c+0.24, r+0.52, 0.14, 0.12, INK.amber); box(g, c+0.64, r+0.52, 0.12, 0.12, INK.glass);
+        }
+      }
+      // Track at grade, stations and the faint line of a tunnel.
+      for(r=0;r<rows;r++) for(c=0;c<cols;c++){
+        var p = grid[r][c];
+        if(!p || p.k==='bridge') continue;
+        if(p.k==='tunnel'){ drawRails(g, p, r, c, true); drawPortals(g, p, r, c); continue; }
+        if(p.k==='station') drawPlatforms(g, p, r, c);
+        if(isCrossing(r,c)){ box(g, c+0.18, r+0.18, 0.64, 0.64, INK.plank); }
+        drawRails(g, p, r, c, false);
+        if(isCrossing(r,c)){ crossbuck(g, c+0.1, r+0.1); crossbuck(g, c+0.9, r+0.9); }
+      }
+    }
+    // A dark arch with a stone rim wherever a tunnel meets track above ground.
+    function drawPortals(g, p, r, c){
+      DIRS.forEach(function(d){
+        if(!(p.L & d.b)) return;
+        var nr = r+d.dr, nc = c+d.dc, q = inB(nr,nc) && grid[nr][nc];
+        if(!q || q.k==='tunnel') return;
+        g.save(); g.translate(c+EDGE[d.b][0], r+EDGE[d.b][1]); g.rotate(Math.atan2(d.dr, d.dc)+Math.PI/2);
+        box(g, -0.36, -0.06, 0.72, 0.22, INK.stone); box(g, -0.26, -0.06, 0.52, 0.16, INK.portal);
+        g.restore();
+      });
+    }
+    function crossbuck(g, x, y){
+      g.save(); g.translate(x, y);
+      g.lineWidth = 0.07; g.strokeStyle = '#ffffff';
+      g.beginPath(); g.moveTo(-0.08,-0.08); g.lineTo(0.08,0.08); g.moveTo(0.08,-0.08); g.lineTo(-0.08,0.08); g.stroke();
+      g.restore();
+    }
+    function stationAxis(p){ return (p.L & (N|S)) && !(p.L & (E|W)) ? 'v' : 'h'; }
+    function drawPlatforms(g, p, r, c){
+      if(stationAxis(p)==='h'){
+        box(g, c, r+0.02, 1.01, 0.2, INK.platform); box(g, c, r+0.78, 1.01, 0.2, INK.platform);
+        box(g, c, r, 1.01, 0.07, INK.canopy);
+      } else {
+        box(g, c+0.02, r, 0.2, 1.01, INK.platform); box(g, c+0.78, r, 0.2, 1.01, INK.platform);
+        box(g, c, r, 0.07, 1.01, INK.canopy);
+      }
+    }
+
+    // ── cached layer 2: bridges (drawn above cars and cows) ─────────────────
+    function paintBridges(g){
+      for(var r=0;r<rows;r++) for(var c=0;c<cols;c++){
+        var p = grid[r][c];
+        if(!p || p.k!=='bridge') continue;
+        var paths = piecePaths(p);
+        paths.forEach(function(pa){ strokeAlong(g, sample(pa,8), c+0.12, r+0.14, 0, 0.6, 'rgba(0,0,0,.2)'); });
+        if(terrain[r][c]==='river' || terrain[r][c]==='roadbridge') box(g, c+0.42, r+0.42, 0.16, 0.16, INK.pier);
+        paths.forEach(function(pa){
+          var pts = sample(pa, 8);
+          strokeAlong(g, pts, c, r, 0, 0.66, INK.deckEdge);
+          strokeAlong(g, pts, c, r, 0, 0.54, INK.deck);
+        });
+        drawRails(g, p, r, c, false);
+      }
+    }
+    function paintLayers(){
+      [groundLayer, bridgeLayer].forEach(function(layer){
+        var g = layer.getContext('2d');
+        g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,layer.width,layer.height);
+        g.setTransform(layer.width/cols, 0, 0, layer.height/rows, 0, 0);
+        g.lineCap = 'butt'; g.lineJoin = 'round';
+      });
+      paintGround(groundLayer.getContext('2d'));
+      paintBridges(bridgeLayer.getContext('2d'));
+    }
+
+    // ── live frame ───────────────────────────────────────────────────────────
+    function readTrainInk(){
+      var cs = getComputedStyle(document.documentElement);
+      function v(name, fb){ return cs.getPropertyValue(name).trim() || fb; }
+      trainInk = {body:v('--sprite-body','#b9c0ca'), stripe:v('--accent','#3a7bd5'), roof:v('--loco-roof','#9aa1ab')};
+    }
+    function drawTrain(t){
+      ctx.save(); ctx.translate(t.x, t.y); ctx.rotate(t.ang);
+      box(ctx, -0.36, -0.15, 0.78, 0.38, 'rgba(0,0,0,.2)');
+      box(ctx, -0.4, -0.2, 0.8, 0.4, trainInk.body);
+      box(ctx, -0.4, -0.2, 0.8, 0.06, trainInk.stripe); box(ctx, -0.4, 0.14, 0.8, 0.06, trainInk.stripe);
+      box(ctx, -0.3, -0.1, 0.44, 0.2, trainInk.roof);
+      for(var i=0;i<3;i++) box(ctx, -0.27+i*0.15, -0.06, 0.08, 0.12, INK.glass);
+      if(t.crew){ box(ctx, 0.2, -0.13, 0.16, 0.26, INK.amber); box(ctx, 0.25, -0.05, 0.08, 0.1, '#5a3a00'); }
+      else { box(ctx, 0.2, -0.13, 0.16, 0.26, INK.cab); box(ctx, 0.27, -0.03, 0.05, 0.06, INK.green); }
+      box(ctx, 0.37, -0.15, 0.04, 0.06, '#fff4c2'); box(ctx, 0.37, 0.09, 0.04, 0.06, '#fff4c2');
+      ctx.restore();
+    }
+    function drawCar(car){
+      var k = carCell(car), x, y, ang;
+      if(car.axis==='h'){ x = car.pos; y = roadY + 0.5 + (car.dir>0 ? 0.2 : -0.2); ang = car.dir>0 ? 0 : Math.PI; }
+      else { y = car.pos; x = roadX + 0.5 + (car.dir>0 ? -0.2 : 0.2); ang = car.dir>0 ? Math.PI/2 : -Math.PI/2; }
+      ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+      box(ctx, -0.2, -0.12, 0.4, 0.24, car.color); box(ctx, -0.04, -0.1, 0.14, 0.2, INK.glass); box(ctx, 0.17, -0.1, 0.04, 0.05, '#fff4c2'); box(ctx, 0.17, 0.05, 0.04, 0.05, '#fff4c2');
+      ctx.restore();
+    }
+    function drawCow(cow){
+      ctx.save(); ctx.translate(cow.x, cow.y); ctx.scale(cow.face, 1);
+      box(ctx, -0.18, 0.08, 0.04, 0.1, INK.spot); box(ctx, 0.1, 0.08, 0.04, 0.1, INK.spot);
+      box(ctx, -0.2, -0.1, 0.36, 0.2, INK.cow); box(ctx, -0.12, -0.08, 0.1, 0.08, INK.spot); box(ctx, 0.04, -0.02, 0.08, 0.08, INK.spot);
+      box(ctx, 0.14, -0.16, 0.14, 0.14, INK.cow); box(ctx, 0.24, -0.08, 0.06, 0.06, '#f28fb0'); box(ctx, 0.16, -0.19, 0.04, 0.04, INK.spot);
+      ctx.restore();
+    }
+    function drawDuck(duck, time){
+      var bob = Math.sin(time*2 + duck.bob)*0.02;
+      ctx.save(); ctx.translate(duck.x, duck.y + bob); ctx.scale(duck.face, 1);
+      box(ctx, -0.1, -0.02, 0.18, 0.1, INK.duck); box(ctx, 0.04, -0.1, 0.08, 0.08, INK.duck); box(ctx, 0.12, -0.07, 0.05, 0.03, INK.beak);
+      box(ctx, -0.14, 0.08, 0.28, 0.02, INK.ripple);
+      ctx.restore();
+    }
+    function drawCloud(cl){
+      var w = cl.w;
+      ctx.fillStyle = 'rgba(0,0,0,.08)';
+      ctx.fillRect(cl.x+0.5, cl.y+0.9, w, 0.3);
+      ctx.fillStyle = 'rgba(255,255,255,.85)';
+      ctx.fillRect(cl.x, cl.y+0.15, w, 0.3); ctx.fillRect(cl.x+0.2, cl.y, w*0.45, 0.2); ctx.fillRect(cl.x+w*0.5, cl.y+0.05, w*0.35, 0.15);
+    }
+    // A striped hot air balloon, pixel style, with a little shadow on the ground.
+    function drawBalloon(b, time){
+      var y = b.y + Math.sin(time*0.7 + b.phase)*0.15;
+      ctx.fillStyle = 'rgba(0,0,0,.10)'; ctx.fillRect(b.x-0.25, y+1.6, 0.5, 0.14);
+      var stripes = [INK.red, INK.amber, INK.red, '#5b8dd9', INK.red];
+      for(var i=0;i<5;i++){ var w = [0.34,0.62,0.7,0.62,0.4][i]; box(ctx, b.x - w/2, y - 0.5 + i*0.16, w, 0.17, stripes[i]); }
+      box(ctx, b.x-0.12, y+0.3, 0.24, 0.08, INK.red);
+      ctx.fillStyle = INK.trunk; ctx.fillRect(b.x-0.1, y+0.38, 0.015, 0.2); ctx.fillRect(b.x+0.085, y+0.38, 0.015, 0.2);
+      box(ctx, b.x-0.11, y+0.56, 0.22, 0.14, INK.deck);
+      box(ctx, b.x-0.03, y+0.5, 0.06, 0.06, '#f1c9a5');
+    }
+    function drawConfetti(){
+      confetti.forEach(function(q){
+        ctx.globalAlpha = Math.min(1, q.ttl*2);
+        var w = 0.1*Math.abs(Math.cos(q.spin));
+        box(ctx, q.x - w/2, q.y - 0.04, Math.max(0.02, w), 0.08, q.color);
+      });
+      ctx.globalAlpha = 1;
+    }
+    // Night: a blue wash over the valley, then the lights added on top
+    // ('lighter' blending) so windows, lamps and headlights glow instead of
+    // dimming with the rest.
+    function drawNight(dark, time){
+      if(dark <= 0.01) return;
+      var glow = dark / NIGHT_DARK, r, c;
+      ctx.fillStyle = 'rgba(18,22,58,'+dark+')'; ctx.fillRect(0, 0, cols, rows);
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      fireflies.forEach(function(f){
+        ctx.globalAlpha = glow * Math.max(0, Math.sin(time*1.6 + f.tw));
+        box(ctx, f.x-0.08, f.y-0.08, 0.16, 0.16, 'rgba(200,255,90,.25)'); box(ctx, f.x-0.03, f.y-0.03, 0.06, 0.06, '#e8ff8a');
+      });
+      function halo(x, y, rad, a){ ctx.globalAlpha = glow*a; ctx.fillStyle = '#ffd36a'; ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI*2); ctx.fill(); }
+      for(r=0;r<rows;r++) for(c=0;c<cols;c++){
+        if(deco[r][c]==='house'){
+          halo(c+0.5, r+0.58, 0.42, 0.16);
+          ctx.globalAlpha = glow; box(ctx, c+0.24, r+0.52, 0.14, 0.12, '#ffe58a'); box(ctx, c+0.64, r+0.52, 0.12, 0.12, '#ffe58a');
+        }
+        var p = grid[r][c];
+        if(p && p.k==='station'){ halo(c+0.5, r+0.5, 0.55, 0.14); ctx.globalAlpha = glow; box(ctx, c+0.46, r+0.46, 0.08, 0.08, '#fff4c2'); }
+        if(isCrossing(r,c) && Math.floor(time*2)%2===0){ halo(c+0.5, r+0.5, 0.35, 0.18); }
+      }
+      // Headlights: a soft cone ahead of every train above ground, and cars.
+      function beam(x, y, ang, len, a){
+        ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+        ctx.globalAlpha = glow*a; ctx.fillStyle = '#fff1b0';
+        ctx.beginPath(); ctx.moveTo(0.4, -0.12); ctx.lineTo(0.4+len, -0.35); ctx.lineTo(0.4+len, 0.35); ctx.lineTo(0.4, 0.12); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      }
+      trains.forEach(function(t){ var p = grid[t.r][t.c]; if(p && p.k!=='tunnel') beam(t.x, t.y, t.ang, 0.9, 0.28); });
+      cars.forEach(function(car){
+        var x, y, ang;
+        if(car.axis==='h'){ x = car.pos; y = roadY + 0.5 + (car.dir>0 ? 0.2 : -0.2); ang = car.dir>0 ? 0 : Math.PI; }
+        else { y = car.pos; x = roadX + 0.5 + (car.dir>0 ? -0.2 : 0.2); ang = car.dir>0 ? Math.PI/2 : -Math.PI/2; }
+        ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.globalAlpha = glow*0.3; ctx.fillStyle = '#ffdf8a';
+        ctx.beginPath(); ctx.moveTo(0.2, -0.08); ctx.lineTo(0.75, -0.2); ctx.lineTo(0.75, 0.2); ctx.lineTo(0.2, 0.08); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      });
+      ctx.restore();
+    }
+    // Bubbles are drawn in device pixels, not cell units, so the lettering
+    // stays crisp and readable at every board size.
+    function drawBubble(b){
+      var sx = canvas.width/cols, sy = canvas.height/rows, k = dpr;
+      ctx.save(); ctx.setTransform(1,0,0,1,0,0);
+      var fs = 11*k;
+      ctx.font = '600 '+fs+'px "IBM Plex Mono", monospace';
+      var tw = ctx.measureText(b.text).width, pad = 5*k, w = tw+pad*2, h = fs+pad*1.4;
+      var cx = b.x*sx, x = Math.min(canvas.width-w-1, Math.max(1, cx - w/2)), y = Math.max(1, b.y*sy - 0.45*sy - h);
+      ctx.globalAlpha = Math.min(1, b.ttl*3);
+      box(ctx, x, y, w, h, INK.bubble);
+      box(ctx, Math.min(canvas.width-8*k, Math.max(1, cx-3*k)), y+h, 6*k, 4*k, INK.bubble);
+      ctx.strokeStyle = INK.bubbleInk; ctx.lineWidth = k; ctx.strokeRect(x+0.5*k, y+0.5*k, w-k, h-k);
+      ctx.fillStyle = INK.bubbleInk; ctx.textBaseline = 'middle'; ctx.fillText(b.text, x+pad, y+h/2+0.5*k);
+      ctx.restore();
+    }
+    function frame(time){
+      if(!cssW) return;
+      var r, c;
+      ctx.setTransform(1,0,0,1,0,0);
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      ctx.drawImage(groundLayer, 0, 0);
+      ctx.setTransform(canvas.width/cols, 0, 0, canvas.height/rows, 0, 0);
+      // Level crossings: amber outline, gate arms down while a train is near.
+      var blink = reduce || (Math.floor(time*2) % 2 === 0);
+      for(r=0;r<rows;r++) for(c=0;c<cols;c++){
+        if(!isCrossing(r,c)) continue;
+        if(blink){ ctx.strokeStyle = INK.amber; ctx.lineWidth = 0.06; ctx.setLineDash([0.12,0.08]); ctx.strokeRect(c+0.04, r+0.04, 0.92, 0.92); ctx.setLineDash([]); }
+        if(gateDown(r,c)){
+          var across = r===roadY;
+          for(var s=0;s<2;s++){
+            if(across){ var gx = c + (s ? 0.92 : 0.02); box(ctx, gx, r+0.08, 0.06, 0.84, '#ffffff'); box(ctx, gx, r+0.3, 0.06, 0.12, INK.red); box(ctx, gx, r+0.6, 0.06, 0.12, INK.red); }
+            else { var gy = r + (s ? 0.92 : 0.02); box(ctx, c+0.08, gy, 0.84, 0.06, '#ffffff'); box(ctx, c+0.3, gy, 0.12, 0.06, INK.red); box(ctx, c+0.6, gy, 0.12, 0.06, INK.red); }
+          }
+        }
+      }
+      // Riders on platforms, and screen doors on sealed (driverless) lines.
+      for(r=0;r<rows;r++) for(c=0;c<cols;c++){
+        var p = grid[r][c];
+        if(!p || p.k!=='station') continue;
+        var horiz = stationAxis(p)==='h', sealed = lineIsSealed(r,c);
+        for(var i=0;i<p.waiting;i++){
+          var off = 0.1 + i*0.14, hue = ['#5b8dd9','#e8554e','#9b6dd6','#34d17a','#f28fb0','#f4b740'][i%6];
+          if(horiz){ box(ctx, c+off, r+0.08, 0.08, 0.1, hue); box(ctx, c+off+0.01, r+0.04, 0.06, 0.05, '#f1c9a5'); }
+          else { box(ctx, c+0.06, r+off, 0.1, 0.08, hue); box(ctx, c+0.03, r+off+0.01, 0.05, 0.06, '#f1c9a5'); }
+        }
+        if(sealed){
+          if(horiz){ box(ctx, c, r+0.21, 1, 0.04, '#9fd8ff'); box(ctx, c, r+0.75, 1, 0.04, '#9fd8ff'); }
+          else { box(ctx, c+0.21, r, 0.04, 1, '#9fd8ff'); box(ctx, c+0.75, r, 0.04, 1, '#9fd8ff'); }
+        }
+      }
+      // Underground trains show faintly through the ground.
+      ctx.globalAlpha = 0.35;
+      trains.forEach(function(t){ var p = grid[t.r][t.c]; if(p && p.k==='tunnel') drawTrain(t); });
+      ctx.globalAlpha = 1;
+      ducks.forEach(function(d){ drawDuck(d, time); });
+      cars.forEach(drawCar);
+      cows.forEach(drawCow);
+      trains.forEach(function(t){ var p = grid[t.r][t.c]; if(p && p.k!=='tunnel' && p.k!=='bridge') drawTrain(t); });
+      ctx.setTransform(1,0,0,1,0,0);
+      ctx.drawImage(bridgeLayer, 0, 0);
+      ctx.setTransform(canvas.width/cols, 0, 0, canvas.height/rows, 0, 0);
+      trains.forEach(function(t){ var p = grid[t.r][t.c]; if(p && p.k==='bridge') drawTrain(t); });
+      clouds.forEach(drawCloud);
+      if(balloon) drawBalloon(balloon, time);
+      drawNight(darkness(), time);
+      drawConfetti();
+      bubbles.forEach(drawBubble);
+      // The piece being moved follows the pointer.
+      if(picked && ghost){
+        ctx.globalAlpha = 0.6; box(ctx, Math.floor(ghost.x)+0.05, Math.floor(ghost.y)+0.05, 0.9, 0.9, '#ffffff');
+        ctx.globalAlpha = 1; ctx.strokeStyle = INK.bubbleInk; ctx.lineWidth = 0.05; ctx.strokeRect(Math.floor(ghost.x)+0.05, Math.floor(ghost.y)+0.05, 0.9, 0.9);
+      }
+      // Keyboard cursor.
+      if(focused){
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.08; ctx.strokeRect(cursor.c+0.06, cursor.r+0.06, 0.88, 0.88);
+        ctx.strokeStyle = INK.bubbleInk; ctx.lineWidth = 0.04; ctx.strokeRect(cursor.c+0.13, cursor.r+0.13, 0.74, 0.74);
+      }
+    }
+
+    // ── simulation step + loop ───────────────────────────────────────────────
+    function step(dt){
+      moveTrains(dt);
+      moveCars(dt);
+      wander(cows, dt, COW_SPEED, cowCanStand, isCrossing);
+      wander(ducks, dt, DUCK_SPEED, function(r,c){ return inB(r,c) && terrain[r][c]==='river'; });
+      clouds.forEach(function(cl){ cl.x += CLOUD_SPEED*dt; if(cl.x > cols+0.5) cl.x = -cl.w-0.5; });
+      dayClock += dt;
+      if(balloon){ balloon.x += BALLOON_SPEED*dt; if(balloon.x > cols+1){ balloon.x = -1; balloon.y = rows*(0.2 + Math.random()*0.5); } }
+      fireflies.forEach(function(f){ f.a += (Math.random()-0.5)*dt*3; f.x = (f.x + Math.cos(f.a)*FIREFLY_SPEED*dt + cols) % cols; f.y = (f.y + Math.sin(f.a)*FIREFLY_SPEED*dt + rows) % rows; });
+      confetti.forEach(function(q){ q.vy += GRAVITY*dt; q.x += q.vx*dt; q.y += q.vy*dt; q.vx *= 0.985; q.spin += dt*9; q.ttl -= dt; });
+      confetti = confetti.filter(function(q){ return q.ttl > 0; });
+      bubbles.forEach(function(b){ b.ttl -= dt; });
+      bubbles = bubbles.filter(function(b){ return b.ttl > 0; });
+      riderClock += dt;
+      if(riderClock >= RIDER_EVERY_S){
+        riderClock = 0;
+        for(var r=0;r<rows;r++) for(var c=0;c<cols;c++){ var p = grid[r][c]; if(p && p.k==='station' && p.waiting < MAX_WAITING) p.waiting++; }
+      }
+      statsClock += dt;
+      if(statsClock > 0.5){ statsClock = 0; readout(); }
+    }
+    function visible(){ return panel.classList.contains('active') && !document.hidden && onScreen; }
+    function loop(now){
+      if(!visible()){ running = false; return; }
+      var dt = Math.min(MAX_DT, (now - lastT)/1000 || 0);
+      lastT = now;
+      step(dt);
+      frame(now/1000);
+      requestAnimationFrame(loop);
+    }
+    function start(){
+      if(reduce){ frame(0); return; }
+      if(running || !visible()) return;
+      running = true; lastT = performance.now();
+      requestAnimationFrame(loop);
+    }
+
+    // ── sizing ───────────────────────────────────────────────────────────────
+    function fitCanvas(){
+      var w = canvas.parentNode.clientWidth;
+      if(!w) return false;
+      cssW = w; dpr = Math.min(2, window.devicePixelRatio || 1);
+      var h = Math.round(w*rows/cols);
+      canvas.style.height = h+'px';
+      [canvas, groundLayer, bridgeLayer].forEach(function(cv){ cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr); });
+      return true;
+    }
+    // Change the board size. Track that still fits is kept and re-fitted to
+    // the new valley (track that lands on water becomes a bridge, and so on);
+    // anything past the new edge is pulled up.
+    function setSize(n, keep){
+      var old = grid, oldRows = rows, oldCols = cols;
+      cols = n; rows = Math.max(MIN_ROWS, Math.round(n*ROWS_PER_COL));
+      makeWorld();
+      grid = emptyGrid();
+      if(keep && old.length){
+        for(var r=0;r<Math.min(rows,oldRows);r++) for(var c=0;c<Math.min(cols,oldCols);c++){
+          var p = old[r][c]; if(!p) continue;
+          var k = kindFor(p.k, r, c);
+          if(k.charAt(0)==='!') k = deco[r][c]==='house' ? null : BUILDER_TERRAIN[terrain[r][c]].plain;
+          if(!k) continue;
+          if(deco[r][c]) deco[r][c] = null;
+          grid[r][c] = {k:k, L:p.L, waiting:p.waiting};
+        }
+        // Drop links that now point off the board or at nothing.
+        for(r=0;r<rows;r++) for(c=0;c<cols;c++){
+          var q = grid[r][c]; if(!q) continue;
+          DIRS.forEach(function(d){ var nr = r+d.dr, nc = c+d.dc; if((q.L & d.b) && !(inB(nr,nc) && grid[nr][nc])) q.L &= ~d.b; });
+        }
+      }
+      trains = trains.filter(function(t){ return inB(t.r,t.c) && grid[t.r][t.c]; });
+      trains.forEach(function(t){ t.from = null; t.t = 0; t.to = exitFor(t, grid[t.r][t.c], null); });
+      cursor.r = Math.min(cursor.r, rows-1); cursor.c = Math.min(cursor.c, cols-1);
+      bubbles = []; picked = null; kbLast = null;
+      spawnCritters();
+      var out = document.getElementById('bld-size-out');
+      if(out) out.textContent = cols+' × '+rows;
+      canvas.setAttribute('aria-label', 'Track builder board, '+cols+' columns by '+rows+' rows');
+      fitCanvas();
+      changed();
+    }
+
+    // ── the Sample line: a loop round the edge with four level crossings ────
+    function sampleLine(){
+      grid = emptyGrid(); trains = []; trainSerial = 0; riders = 0;
+      var ring = [], r, c;
+      for(c=1;c<=cols-2;c++) ring.push([1,c]);
+      for(r=2;r<=rows-2;r++) ring.push([r,cols-2]);
+      for(c=cols-3;c>=1;c--) ring.push([rows-2,c]);
+      for(r=rows-3;r>=2;r--) ring.push([r,1]);
+      ring.forEach(function(rc){ deco[rc[0]][rc[1]] = null; build('track', rc[0], rc[1]); });
+      ring.forEach(function(rc, i){ var nx = ring[(i+1)%ring.length]; link(rc[0], rc[1], nx[0], nx[1]); });
+      // A station on the top and bottom stretches, on the first meadow cell found.
+      [[1, Math.round(cols*0.4)], [rows-2, Math.round(cols*0.45)]].forEach(function(want){
+        for(var k=0;k<cols;k++){
+          var cc = want[1] + (k%2 ? -1 : 1)*Math.ceil(k/2);
+          if(cc>1 && cc<cols-2 && terrain[want[0]][cc]==='grass'){ grid[want[0]][cc].k = 'station'; break; }
+        }
+      });
+      computeLines();
+      addTrain(1, 2); addTrain(rows-2, cols-4);
+      changed();
+      say('Here’s a loop with four level crossings. Lift each amber crossing with a Bridge or a Tunnel and watch the drivers go home.');
+    }
+
+    // ── input ────────────────────────────────────────────────────────────────
+    function cellAt(e){
+      var rect = canvas.getBoundingClientRect();
+      var x = (e.clientX-rect.left)/rect.width*cols, y = (e.clientY-rect.top)/rect.height*rows;
+      return {x:x, y:y, r:Math.min(rows-1, Math.max(0, Math.floor(y))), c:Math.min(cols-1, Math.max(0, Math.floor(x)))};
+    }
+    var BUILD_TOOLS = ['track','bridge','tunnel','station'];
+    // One step of a drag (or one key press): use the current tool on a cell,
+    // joining it to the previous cell of the same stroke.
+    function useTool(st, r, c){
+      if(BUILD_TOOLS.indexOf(tool)!==-1){
+        var fresh = !grid[r][c];
+        if(!build(tool, r, c)){ st.last = null; return; }
+        if(st.last && Math.abs(st.last[0]-r)+Math.abs(st.last[1]-c)===1) link(st.last[0], st.last[1], r, c);
+        else if(fresh) linkLooseEnds(r, c);
+        st.last = [r,c];
+      } else if(tool==='erase'){
+        if(grid[r][c]){ removePiece(r,c); }
+      }
+    }
+    // Walk a fast drag cell by cell, so no gaps open in the track.
+    function walk(st, r, c){
+      var from = st.at || [r,c];
+      var cr = from[0], cc = from[1];
+      while(cr!==r || cc!==c){
+        if(Math.abs(r-cr) > Math.abs(c-cc)) cr += r>cr ? 1 : -1; else cc += c>cc ? 1 : -1;
+        useTool(st, cr, cc);
+      }
+      st.at = [r,c];
+    }
+    function pickUp(r,c){
+      var p = grid[r][c];
+      if(!p){ say('Nothing to move there. Pick up a piece of track.'); return false; }
+      picked = {k:p.k, L:p.L, waiting:p.waiting, r:r, c:c};
+      removePiece(r,c);
+      return true;
+    }
+    function dropAt(r,c){
+      if(!picked) return;
+      var ok = !grid[r][c] && !(r===picked.r && c===picked.c);
+      var k = ok ? kindFor(picked.k, r, c) : '';
+      if(ok && k.charAt(0)==='!'){ k = kindFor('track', r, c); }
+      if(ok && k.charAt(0)!=='!'){
+        grid[r][c] = {k:k, L:0, waiting:picked.waiting};
+        if(deco[r][c]==='tree') deco[r][c] = null;
+        linkLooseEnds(r,c);
+        announce('Moved.');
+      } else {
+        // Put it back where it came from, joined to whatever is still there.
+        grid[picked.r][picked.c] = {k:picked.k, L:0, waiting:picked.waiting};
+        DIRS.forEach(function(d){ if(picked.L & d.b) link(picked.r, picked.c, picked.r+d.dr, picked.c+d.dc); });
+        if(!(r===picked.r && c===picked.c)) say(k ? k.slice(1) : 'That spot is taken. The piece went back.');
+      }
+      picked = null; ghost = null;
+    }
+    function trainToggle(r,c){
+      var here = trains.filter(function(t){ return t.r===r && t.c===c; });
+      if(here.length){
+        trains = trains.filter(function(t){ return here.indexOf(t)===-1; });
+        announce(here[0].name+' went back to the depot.');
+      } else if(grid[r][c]) addTrain(r,c);
+      else say('Trains need track. Tap a piece of track.');
+    }
+
+    canvas.addEventListener('pointerdown', function(e){
+      if(e.button !== undefined && e.button > 0) return;
+      e.preventDefault();
+      canvas.focus({preventScroll:true});
+      focused = false;                                  // the cursor is for keys; hide it while pointing
+      var k = cellAt(e);
+      cursor.r = k.r; cursor.c = k.c;
+      if(tool==='train'){ trainToggle(k.r,k.c); changed(); return; }
+      if(tool==='move'){
+        if(pickUp(k.r,k.c)){ ghost = {x:k.x, y:k.y}; canvas.setPointerCapture(e.pointerId); changed(); }
+        return;
+      }
+      stroke = {last:null, at:[k.r,k.c]};
+      useTool(stroke, k.r, k.c);
+      canvas.setPointerCapture(e.pointerId);
+      changed();
+    });
+    canvas.addEventListener('pointermove', function(e){
+      var k = cellAt(e);
+      if(picked){ ghost = {x:k.x, y:k.y}; if(!running) frame(0); return; }
+      if(!stroke) return;
+      if(stroke.at && stroke.at[0]===k.r && stroke.at[1]===k.c) return;
+      walk(stroke, k.r, k.c);
+      changed();
+    });
+    function endStroke(e){
+      if(picked){ var k = cellAt(e); dropAt(k.r, k.c); changed(); }
+      if(stroke && stroke.last && BUILD_TOOLS.indexOf(tool)!==-1) linkLooseEnds(stroke.last[0], stroke.last[1]);
+      if(stroke){ stroke = null; changed(); }
+    }
+    canvas.addEventListener('pointerup', endStroke);
+    canvas.addEventListener('pointercancel', function(){ if(picked) dropAt(picked.r, picked.c); stroke = null; changed(); });
+
+    function describe(r,c){
+      var T = BUILDER_TERRAIN[terrain[r][c]], p = grid[r][c], s = 'Row '+(r+1)+', column '+(c+1)+': '+T.label;
+      if(deco[r][c]==='house') s += ', a house';
+      if(p) s += ', ' + (isCrossing(r,c) ? 'level crossing' : p.k);
+      if(trains.some(function(t){ return t.r===r && t.c===c; })) s += ', a train';
+      return s;
+    }
+    canvas.addEventListener('focus', function(){ if(!stroke && !picked){ focused = true; if(!running) frame(0); } });
+    canvas.addEventListener('blur', function(){ focused = false; kbLast = null; if(picked) dropAt(picked.r, picked.c); changed(); });
+    canvas.addEventListener('keydown', function(e){
+      var moves = {ArrowUp:[-1,0], ArrowDown:[1,0], ArrowLeft:[0,-1], ArrowRight:[0,1]};
+      focused = true;
+      if(moves[e.key]){
+        e.preventDefault();
+        cursor.r = Math.min(rows-1, Math.max(0, cursor.r+moves[e.key][0]));
+        cursor.c = Math.min(cols-1, Math.max(0, cursor.c+moves[e.key][1]));
+        if(picked) ghost = {x:cursor.c+0.5, y:cursor.r+0.5};
+        announce(describe(cursor.r, cursor.c));
+        if(!running) frame(0);
+        return;
+      }
+      if(e.key==='Enter' || e.key===' '){
+        e.preventDefault();
+        if(tool==='train') trainToggle(cursor.r, cursor.c);
+        else if(tool==='move'){
+          if(picked) dropAt(cursor.r, cursor.c);
+          else if(pickUp(cursor.r, cursor.c)){ ghost = {x:cursor.c+0.5, y:cursor.r+0.5}; announce('Picked up. Move the cursor and press Enter to drop it.'); }
+        } else {
+          var st = {last:kbLast};
+          useTool(st, cursor.r, cursor.c);
+          kbLast = st.last;
+        }
+        changed();
+        return;
+      }
+      if(e.key==='Escape'){
+        kbLast = null;
+        if(picked) dropAt(picked.r, picked.c);
+        announce('Pen lifted. The next piece starts a new stretch.');
+        changed();
+        return;
+      }
+      BUILDER_TOOLS.forEach(function(T){ if(e.key===T.key){ e.preventDefault(); pickTool(T.id); } });
+    });
+
+    // ── tool bar, size slider, buttons ───────────────────────────────────────
+    function iconSvg(rowsOfPixels){
+      var s = '';
+      rowsOfPixels.forEach(function(line, y){
+        for(var x=0;x<line.length;x++){ var ch = line.charAt(x); if(ch!=='.') s += '<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="'+BUILDER_ICON_INK[ch]+'"/>'; }
+      });
+      return '<svg viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true" focusable="false">'+s+'</svg>';
+    }
+    function pickTool(id){
+      tool = id; kbLast = null;
+      if(picked) dropAt(picked.r, picked.c);
+      document.querySelectorAll('.bld-tool').forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-tool')===id ? 'true' : 'false'); });
+      clearTimeout(msgTimer); showTip();
+      canvas.style.cursor = id==='move' ? 'grab' : id==='train' ? 'pointer' : 'crosshair';
+    }
+    var bar = document.getElementById('bld-tools');
+    bar.innerHTML = BUILDER_TOOLS.map(function(T){
+      return '<button class="bld-tool" type="button" data-tool="'+T.id+'" aria-pressed="false" aria-keyshortcuts="'+T.key+'">'
+        + iconSvg(T.icon) + T.label + ' <kbd aria-hidden="true">'+T.key+'</kbd></button>';
+    }).join('');
+    bar.addEventListener('click', function(e){
+      var b = e.target.closest('.bld-tool'); if(b) pickTool(b.getAttribute('data-tool'));
+    });
+    var sizeInput = document.getElementById('bld-size');
+    sizeInput.addEventListener('input', function(){ setSize(parseInt(sizeInput.value, 10), true); start(); });
+    document.getElementById('bld-sample').addEventListener('click', function(){ sampleLine(); start(); });
+    document.getElementById('bld-clear').addEventListener('click', function(){
+      grid = emptyGrid(); trains = []; kbLast = null; changed(); say('Track cleared. The valley is all yours.');
+    });
+
+    // ── readout ──────────────────────────────────────────────────────────────
+    function times(n){ return n===1 ? 'once' : n===2 ? 'twice' : n+' times'; }
+    function fill(s, v){ return s.replace(/\{(\w)\}/g, function(m, k){ return v[k]; }); }
+    function readout(){
+      var count = {pieces:0, bridge:0, tunnel:0, station:0, crossing:0}, r, c;
+      for(r=0;r<rows;r++) for(c=0;c<cols;c++){
+        var p = grid[r][c]; if(!p) continue;
+        count.pieces++; if(count[p.k]!==undefined) count[p.k]++; if(isCrossing(r,c)) count.crossing++;
+      }
+      var auto = trains.filter(function(t){ return !t.crew; }).length;
+      var crewLines = {}, crewX = 0;
+      trains.forEach(function(t){ var id = lineOf[t.r][t.c]; if(t.crew && !crewLines[id]){ crewLines[id] = true; crewX += lines[id].crossings; } });
+      var key = !count.pieces ? 'empty' : !trains.length ? 'noTrain' : auto===trains.length ? 'auto' : auto===0 ? 'crew' : 'mix';
+      var C = BUILDER_COPY[key], v = {n:trains.length, a:auto, x:times(crewX)};
+      var sig = key+'|'+auto+'|'+trains.length+'|'+crewX;
+      if(sig!==lastStats){
+        lastStats = sig;
+        var box2 = document.getElementById('bld-verdict');
+        box2.className = 'bld-verdict' + (C.cls ? ' '+C.cls : '');
+        document.getElementById('bld-vbig').textContent = fill(C.big, v);
+        document.getElementById('bld-vtext').innerHTML = fill(C.text, v);
+      }
+      var stats = [
+        {n:count.pieces, l:'Track pieces'}, {n:count.bridge, l:'Bridges'}, {n:count.tunnel, l:'Tunnels'},
+        {n:count.station, l:'Stations'}, {n:count.crossing, l:'Level crossings', warn:count.crossing>0}, {n:riders, l:'Riders carried'}
+      ];
+      document.getElementById('bld-stats').innerHTML = stats.map(function(s){
+        return '<div class="bld-stat'+(s.warn?' warn':'')+'"><div class="n">'+s.n+'</div><div class="l">'+s.l+'</div></div>';
+      }).join('');
+    }
+
+    // ── start / stop ─────────────────────────────────────────────────────────
+    var onScreen = true;
+    if('IntersectionObserver' in window){
+      new IntersectionObserver(function(entries){
+        entries.forEach(function(e){ onScreen = e.isIntersecting; if(onScreen) start(); });
+      }).observe(canvas);
+    }
+    document.addEventListener('visibilitychange', function(){ if(!document.hidden) start(); });
+    // Repaint the trains when the livery changes (the valley itself stays put).
+    new MutationObserver(function(){ readTrainInk(); if(!running) frame(0); })
+      .observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
+    window.addEventListener('resize', function(){ if(inited && fitCanvas()){ paintLayers(); if(!running) frame(0); } });
+
+    // The panel starts hidden (width 0), so the board is built the first time
+    // its tab opens. The tab switcher calls this.
+    window.__builderShow = function(){
+      if(!inited){
+        var w = canvas.parentNode.clientWidth;
+        if(!w) return;
+        inited = true;
+        readTrainInk();
+        var startCols = w < PHONE_MAX_PX ? PHONE_COLS : 16;
+        sizeInput.value = startCols;
+        pickTool('track');
+        setSize(startCols, false);
+      } else if(fitCanvas()){ paintLayers(); }
+      start();
+      if(!running) frame(0);
+    };
   })();
 </script>
 </body>
