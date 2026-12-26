@@ -3705,16 +3705,22 @@
     btn.addEventListener('click', function(){
       if(navigator.share){
         navigator.share({ title:'The Rail Automation Paradox', text:shareText, url:shareUrl })
-          .catch(function(){ /* user cancelled — fine */ });
-      } else if(navigator.clipboard && navigator.clipboard.writeText){
-        navigator.clipboard.writeText(shareText + ' ' + shareUrl).then(function(){
-          var old = btn.textContent;
-          btn.textContent = 'Copied!';
-          btn.classList.add('copied');
-          setTimeout(function(){ btn.textContent = old; btn.classList.remove('copied'); }, 1800);
-        });
-      }
+          .catch(function(err){ if(!err || err.name !== 'AbortError') copyStat(); /* AbortError: the reader closed the share sheet */ });
+      } else copyStat();
     });
+    // Inside a frame the browser can refuse sharing and copying, so each step has a next one.
+    function copyStat(){
+      var full = shareText + ' ' + shareUrl;
+      function byHand(){ window.prompt('Copy this:', full); }
+      if(!(navigator.clipboard && navigator.clipboard.writeText)){ byHand(); return; }
+      navigator.clipboard.writeText(full).then(function(){
+        if(btn.classList.contains('copied')) return;
+        var old = btn.textContent;
+        btn.textContent = 'Copied!';
+        btn.classList.add('copied');
+        setTimeout(function(){ btn.textContent = old; btn.classList.remove('copied'); }, 1800);
+      }, byHand);
+    }
   })();
 
   // ---------- QUIZ: WHICH IS HARDER? ----------
@@ -5531,7 +5537,8 @@
     }
     function shareLink(){
       if(!grid.some(function(row){ return row.some(function(p){ return !!p; }); })){ say(BUILDER_EXTRAS.shareEmpty); return; }
-      var url = location.href.split('#')[0] + '#valley=' + encodeValley();
+      // The site page, not this frame's own address, so the link opens with the site around it.
+      var url = 'https://www.postmillenniumrenaissance.com/autonomy-paradox/#valley=' + encodeValley();
       var box3 = document.getElementById('bld-link');
       function show(){
         box3.hidden = false; box3.value = url;
@@ -5548,7 +5555,7 @@
       var h = '';
       try { h = location.hash || ''; } catch(err){}
       if(h.indexOf('#valley=') !== 0) return;
-      sharedValley = decodeValley(decodeURIComponent(h.slice(8)));
+      try { sharedValley = decodeValley(decodeURIComponent(h.slice(8))); } catch(err){ sharedValley = null; }   // a cut-off link
       sharedBad = !sharedValley;
     })();
 
