@@ -246,8 +246,8 @@ and lets the reader lay track, then tells them whether their trains need a drive
   `CNAME` and the wrapper in `pmr-website`.
 - **Stale comments.** The panel 4 markup comment ("SECTION C: 12-COUNTRY BREAKDOWN") and
   its CSS header ("12-COUNTRY STACKED BAR CHART") say 12; the chart has 16 countries.
-- **No license line in the footer.** The `pmr-website` CLAUDE.md says the tool inside a
-  wrapper shows its own license notice, and this one doesn't, and the repo has no
-  `LICENSE` file. Licensing is Jon's call; raise it rather than adding one.
+- **Rights notice.** The page is all rights reserved (Jon, December 2026). Keep the notice, word
+  for word, in `LICENSE`, in the © comment after the doctype and in the `.pmr-license` footer.
+  Licensing stays Jon's call.
 - **README is part of the change.** When a feature, theme, dataset or source changes,
   update the README in the same commit, including the changelog table.
